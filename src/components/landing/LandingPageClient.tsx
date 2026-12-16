@@ -517,3 +517,4 @@ export function LandingPageClient({ isAuthenticated, userName }: LandingPageClie
     </div>
   );
 }
+

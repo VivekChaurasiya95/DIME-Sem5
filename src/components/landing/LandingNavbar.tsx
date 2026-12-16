@@ -167,3 +167,4 @@ export function LandingNavbar({ isAuthenticated = false, userName }: LandingNavb
     </header>
   );
 }
+
