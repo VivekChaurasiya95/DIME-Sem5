@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from functools import lru_cache
 from typing import Literal
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 from pydantic import Field, computed_field
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -37,12 +38,27 @@ class Settings(BaseSettings):
     @computed_field  # type: ignore[prop-decorator]
     @property
     def database_url(self) -> str:
-        """The async URL for SQLAlchemy."""
+        """The async URL for SQLAlchemy (asyncpg-compatible SSL query params)."""
         url = self.database_url_raw
         if url.startswith("postgres://"):
             url = url.replace("postgres://", "postgresql+asyncpg://", 1)
         elif url.startswith("postgresql://"):
             url = url.replace("postgresql://", "postgresql+asyncpg://", 1)
+
+        parts = urlsplit(url)
+        if parts.query:
+            params = []
+            for key, value in parse_qsl(parts.query, keep_blank_values=True):
+                lower_key = key.lower()
+                if lower_key == "sslmode":
+                    # asyncpg expects `ssl` rather than libpq's `sslmode`
+                    params.append(("ssl", "disable" if value.lower() == "disable" else "require"))
+                elif lower_key == "channel_binding":
+                    # asyncpg does not accept channel_binding as a connect() kwarg
+                    continue
+                else:
+                    params.append((key, value))
+            url = urlunsplit((parts.scheme, parts.netloc, parts.path, urlencode(params), parts.fragment))
         return url
 
     # ── Redis ─────────────────────────────────────────────────
@@ -182,8 +198,11 @@ class Settings(BaseSettings):
     @computed_field  # type: ignore[prop-decorator]
     @property
     def sync_database_url(self) -> str:
-        """Synchronous database URL for Alembic migrations."""
-        return self.database_url.replace("+asyncpg", "")
+        """Synchronous database URL for Alembic / psycopg2."""
+        url = self.database_url_raw
+        if url.startswith("postgres://"):
+            return url.replace("postgres://", "postgresql://", 1)
+        return url
 
 
 @lru_cache
