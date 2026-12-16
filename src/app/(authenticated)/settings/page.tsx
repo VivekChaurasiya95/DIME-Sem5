@@ -745,7 +745,7 @@ export default function SettingsPage() {
             <div className="pt-2">
               <Button
                 variant="outline"
-                onClick={() => signOut({ callbackUrl: "/login" })}
+                onClick={() => signOut({ callbackUrl: "/" })}
                 className="w-full h-9 rounded-lg border-border text-xs font-semibold text-danger hover:bg-danger-soft hover:text-danger hover:border-danger/40 transition-colors"
               >
                 <LogOut className="w-3.5 h-3.5 mr-2" />

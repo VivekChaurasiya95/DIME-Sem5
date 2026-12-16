@@ -94,7 +94,7 @@ export function ProfileDropdown() {
 
   const handleSignOut = async () => {
     setIsOpen(false);
-    await signOut({ callbackUrl: "/login" });
+    await signOut({ callbackUrl: "/" });
   };
 
   const showImage = Boolean(avatarUrl && !imageError);
