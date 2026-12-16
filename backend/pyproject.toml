@@ -21,7 +21,7 @@ dependencies = [
     "psycopg2-binary>=2.9.10,<3.0",
 
     # ── Cache / Message broker ────────────────────────
-    "redis>=5.2.0,<6.0",
+    "redis>=6.1.0,<8.0",
 
     # ── Background jobs ───────────────────────────────
     "celery[redis]>=5.4.0,<6.0",
