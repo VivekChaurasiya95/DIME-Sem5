@@ -3,6 +3,7 @@
 import { useEffect, useState, useCallback } from "react";
 import { useRouter, useSearchParams, usePathname, useParams } from "next/navigation";
 import Link from "next/link";
+import { getClientBackendUrl } from "@/lib/backend-url";
 import { 
   BarChart3, 
   Layers, 
@@ -109,10 +110,11 @@ export default function UnifiedIdeaWorkspacePage(_props: {
 
   // Helper to load report and evidence
   const loadReportAndEvidence = useCallback(async (targetId: string) => {
+    const backendUrl = getClientBackendUrl();
     try {
       const [reportRes, evidenceRes] = await Promise.all([
-        fetch(`http://localhost:8000/api/v1/analyses/${targetId}/report`),
-        fetch(`http://localhost:8000/api/v1/analyses/${targetId}/evidence`),
+        fetch(`${backendUrl}/api/v1/analyses/${targetId}/report`),
+        fetch(`${backendUrl}/api/v1/analyses/${targetId}/evidence`),
       ]);
 
       if (reportRes.ok) {
@@ -142,14 +144,15 @@ export default function UnifiedIdeaWorkspacePage(_props: {
 
   useEffect(() => {
     let isCompletedOrFailed = false;
+    const backendUrl = getClientBackendUrl();
 
     // 1. Fetch initial state
     const fetchInitialState = async () => {
       try {
         const [analysisRes, agentsRes, sourcesRes] = await Promise.all([
-          fetch(`http://localhost:8000/api/v1/analyses/${analysisId}`),
-          fetch(`http://localhost:8000/api/v1/analyses/${analysisId}/agents`),
-          fetch(`http://localhost:8000/api/v1/analyses/${analysisId}/sources`),
+          fetch(`${backendUrl}/api/v1/analyses/${analysisId}`),
+          fetch(`${backendUrl}/api/v1/analyses/${analysisId}/agents`),
+          fetch(`${backendUrl}/api/v1/analyses/${analysisId}/sources`),
         ]);
 
         if (analysisRes.ok) {
@@ -172,7 +175,7 @@ export default function UnifiedIdeaWorkspacePage(_props: {
           }
         } else {
           // Fallback to ideaId if analysisId failed
-          const fallbackRes = await fetch(`http://localhost:8000/api/v1/analyses/${ideaId}`);
+          const fallbackRes = await fetch(`${backendUrl}/api/v1/analyses/${ideaId}`);
           if (fallbackRes.ok) {
             const data = await fallbackRes.json();
             setAnalysisState({
@@ -212,7 +215,7 @@ export default function UnifiedIdeaWorkspacePage(_props: {
 
     // 2. Setup SSE for live updates if running
     const eventSource = new EventSource(
-      `http://localhost:8000/api/v1/analyses/${analysisId}/events`
+      `${backendUrl}/api/v1/analyses/${analysisId}/events`
     );
 
     eventSource.onmessage = (event) => {

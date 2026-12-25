@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import { getClientBackendUrl } from "@/lib/backend-url";
 import { 
   ArrowLeft, 
   RotateCw, 
@@ -181,7 +182,7 @@ export function IdeaWorkspaceHeader({
                   <span>Download JSON Report</span>
                 </button>
                 <a
-                  href={`http://localhost:8000/api/v1/analyses/${analysisId}/report`}
+                  href={`${getClientBackendUrl()}/api/v1/analyses/${analysisId}/report`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="w-full px-3.5 py-2 text-left hover:bg-canvas-bg flex items-center gap-2 text-text-strong"

@@ -24,7 +24,8 @@ async function generatePdfHtml(ideaId: string, userId?: string) {
   // 2. Fetch rich report from FastAPI if available
   let fastApiReport: any = null;
   try {
-    const res = await fetch(`http://localhost:8000/api/v1/analyses/${ideaId}/report`, {
+    const fastApiUrl = (process.env.FASTAPI_URL || "http://127.0.0.1:8000").replace(/\/+$/, "");
+    const res = await fetch(`${fastApiUrl}/api/v1/analyses/${ideaId}/report`, {
       next: { revalidate: 0 },
     });
     if (res.ok) {
