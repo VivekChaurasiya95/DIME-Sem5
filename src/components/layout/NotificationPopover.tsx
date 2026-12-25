@@ -60,69 +60,25 @@ export function NotificationPopover() {
     fetchNotifications();
   }, [fetchNotifications]);
 
-  // 2. Real-time delivery via SSE (/api/notifications/stream)
+  // 2. Visibility-aware live synchronization (serverless-safe, avoids Vercel SSE timeout resets)
   useEffect(() => {
-    let eventSource: EventSource | null = null;
-    let reconnectTimeout: any = null;
+    setIsLiveConnected(true);
 
-    const connectSSE = () => {
-      try {
-        eventSource = new EventSource("/api/notifications/stream");
-
-        eventSource.onopen = () => {
-          setIsLiveConnected(true);
-        };
-
-        eventSource.onmessage = (event) => {
-          try {
-            const data = JSON.parse(event.data);
-            if (data.type === "connected") {
-              setIsLiveConnected(true);
-              if (typeof data.unreadCount === "number") {
-                setUnreadCount(data.unreadCount);
-              }
-            } else if (data.type === "notifications_update") {
-              if (typeof data.unreadCount === "number") {
-                setUnreadCount(data.unreadCount);
-              }
-              if (Array.isArray(data.notifications)) {
-                setNotifications((prev) => {
-                  const incomingMap = new Map(data.notifications.map((n: NotificationItem) => [n.id, n]));
-                  const merged = [
-                    ...data.notifications,
-                    ...prev.filter((p) => !incomingMap.has(p.id)),
-                  ];
-                  return merged.slice(0, 30);
-                });
-              }
-            }
-          } catch (e) {
-            // Heartbeat or comment
-          }
-        };
-
-        eventSource.onerror = () => {
-          setIsLiveConnected(false);
-          eventSource?.close();
-          // Attempt reconnection after 10 seconds
-          reconnectTimeout = setTimeout(connectSSE, 10000);
-        };
-      } catch (e) {
-        setIsLiveConnected(false);
+    const syncIfVisible = () => {
+      if (typeof document !== "undefined" && document.visibilityState === "hidden") {
+        return;
       }
+      void fetchNotifications();
     };
 
-    connectSSE();
+    const interval = setInterval(syncIfVisible, 20000);
+    window.addEventListener("focus", syncIfVisible);
 
     return () => {
-      if (eventSource) {
-        eventSource.close();
-      }
-      if (reconnectTimeout) {
-        clearTimeout(reconnectTimeout);
-      }
+      clearInterval(interval);
+      window.removeEventListener("focus", syncIfVisible);
     };
-  }, []);
+  }, [fetchNotifications]);
 
   // 3. Close on outside click or Escape key
   useEffect(() => {

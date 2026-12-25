@@ -84,10 +84,22 @@ export async function GET(req: Request) {
         }
       }, 8000);
 
+      // 2. Cleanly close before Vercel serverless function timeout to avoid ERR_CONNECTION_RESET
+      const closeTimer = setTimeout(() => {
+        if (!isClosed) {
+          isClosed = true;
+          clearInterval(interval);
+          try {
+            controller.close();
+          } catch {}
+        }
+      }, 8000);
+
       // Clean up when client disconnects
       req.signal.addEventListener("abort", () => {
         isClosed = true;
         clearInterval(interval);
+        clearTimeout(closeTimer);
         try {
           controller.close();
         } catch {}
