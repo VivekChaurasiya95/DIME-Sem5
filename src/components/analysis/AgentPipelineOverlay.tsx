@@ -4,17 +4,28 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
+  BarChart3,
+  BookOpen,
   Bot,
-  Database,
-  Layers,
+  BrainCircuit,
+  ChevronRight,
+  ClipboardList,
   Clock,
   CheckCircle2,
   AlertCircle,
+  Cpu,
+  Database,
+  Globe,
+  Layers,
+  Microscope,
   RefreshCw,
+  Search,
+  ShieldCheck,
+  Sparkles,
+  Swords,
+  Target,
   Terminal,
   Zap,
-  ShieldCheck,
-  ChevronRight,
 } from "lucide-react";
 import AnalysisPipeline from "@/components/analysis/AnalysisPipeline";
 import AgentActivityPanel from "@/components/analysis/AgentActivityPanel";
@@ -40,61 +51,64 @@ interface AgentPipelineOverlayProps {
   onRetry?: () => void;
 }
 
-const STAGE_DESCRIPTIONS: Record<string, { label: string; desc: string; icon: string }> = {
+const STAGE_DESCRIPTIONS: Record<
+  string,
+  { label: string; desc: string; icon: React.ComponentType<{ className?: string }> }
+> = {
   INITIALIZING: {
     label: "System Initialization",
     desc: "Bootstrapping multi-agent session, embedding engine, and vector index.",
-    icon: "⚡",
+    icon: Zap,
   },
   IDEA_UNDERSTANDING: {
     label: "Idea Understanding & Decomposition",
     desc: "Extracting core value proposition, problem statements, target personas, and domain boundaries.",
-    icon: "🧠",
+    icon: BrainCircuit,
   },
   QUERY_PLANNING: {
     label: "Query Planning",
     desc: "Formulating targeted semantic search queries across academic databases, open-source repositories, and web indexes.",
-    icon: "🔍",
+    icon: Search,
   },
   ACQUIRING: {
     label: "Multi-Source Evidence Acquisition",
     desc: "Querying GitHub, Semantic Scholar, Crossref, and industry indexes in parallel for real evidence.",
-    icon: "🌐",
+    icon: Globe,
   },
   PROCESSING: {
     label: "Normalization & Vector Indexing",
     desc: "Cleaning snippets, generating dense embeddings, and storing evidence vectors in Qdrant.",
-    icon: "📊",
+    icon: BarChart3,
   },
   PLANNING: {
     label: "Research Planning",
     desc: "Synthesizing evidence requirements and preparing research vectors for specialized evaluation agents.",
-    icon: "📋",
+    icon: ClipboardList,
   },
   RESEARCHING: {
     label: "Market & Academic Research",
     desc: "Examining market trends, citation graphs, demand signals, and relevant technical papers.",
-    icon: "📚",
+    icon: BookOpen,
   },
   ANALYZING_COMPETITION: {
     label: "Competition & Landscape Analysis",
     desc: "Benchmarking existing competitors, pricing models, feature parity, and positioning gaps.",
-    icon: "⚔️",
+    icon: Swords,
   },
   SYNTHESIZING: {
     label: "Evidence Synthesis",
     desc: "Cross-referencing insights, verifying grounded claims, and evaluating product viability.",
-    icon: "🔬",
+    icon: Microscope,
   },
   SCORING: {
     label: "Deterministic Scoring",
     desc: "Calculating mathematical Feasibility, Market Pain, Saturation, and Opportunity scores (0-100).",
-    icon: "🎯",
+    icon: Target,
   },
   COMPLETED: {
     label: "Validation Completed",
     desc: "All multi-agent evaluations synthesized into an actionable intelligence report.",
-    icon: "✨",
+    icon: Sparkles,
   },
 };
 
@@ -139,8 +153,9 @@ export function AgentPipelineOverlay({
     STAGE_DESCRIPTIONS[analysisState.stage] || {
       label: analysisState.stage?.replace(/_/g, " ") || "Processing",
       desc: "Autonomous agents are evaluating your idea parameters...",
-      icon: "🤖",
+      icon: Cpu,
     };
+  const StageIcon = currentStageInfo.icon;
 
   const completedSources = sources.filter((s) => s.status?.toUpperCase() === "COMPLETED").length;
   const totalEvidenceSelected = sources.reduce(
@@ -276,7 +291,7 @@ export function AgentPipelineOverlay({
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-orange-400 opacity-75"></span>
                   <span className="relative inline-flex rounded-full h-2 w-2 bg-dime-orange"></span>
                 </span>
-                <span className="text-sm">{currentStageInfo.icon}</span>
+                <StageIcon className="w-3.5 h-3.5 text-dime-orange dark:text-orange-400 shrink-0" />
                 <span>Current Stage: {currentStageInfo.label}</span>
                 <span className="font-mono text-dime-orange dark:text-orange-400 font-bold bg-white/80 dark:bg-[#1A1816] px-2 py-0.5 rounded-md border border-orange-200/60 dark:border-orange-800/40 text-[11px] shadow-2xs">
                   {analysisState.progress}%

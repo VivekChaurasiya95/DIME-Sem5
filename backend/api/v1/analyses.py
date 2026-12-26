@@ -134,11 +134,16 @@ async def create_analysis(
     await db.commit()
     await db.refresh(analysis)
     
-    # Queue the celery task
+    # Queue the celery task; fall back to in-process async execution if broker is unavailable
     try:
         run_analysis_pipeline.delay(analysis.id)
     except Exception as exc:
-        logger.error(f"Failed to enqueue Celery task for analysis {analysis.id}: {exc}")
+        logger.error(f"Failed to enqueue Celery task for analysis {analysis.id}: {exc}; running in-process fallback.")
+        import asyncio
+        from uuid import UUID
+        from backend.worker.tasks import _run_analysis_pipeline_async
+
+        asyncio.create_task(_run_analysis_pipeline_async(UUID(analysis.id)))
     
     return {
         "id": analysis.id,

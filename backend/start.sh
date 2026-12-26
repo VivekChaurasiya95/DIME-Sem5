@@ -10,9 +10,10 @@ else
 fi
 
 # Start background Celery worker only if a valid remote Redis URL is provided
+# Use --pool=solo --concurrency=1 to stay safely within Render Free Tier 512 MB RAM
 if [ -n "$REDIS_URL" ] && [[ "$REDIS_URL" != *"localhost"* ]] && [[ "$REDIS_URL" != *"127.0.0.1"* ]]; then
     echo "Starting Celery worker in background connecting to remote Redis..."
-    celery -A backend.worker.celery_app worker --loglevel=info --concurrency=2 &
+    celery -A backend.worker.celery_app worker --loglevel=info --pool=solo --concurrency=1 &
 else
     echo "NOTICE: REDIS_URL is not set or points to localhost. Background Celery worker is disabled until a cloud Redis URL is configured."
 fi
