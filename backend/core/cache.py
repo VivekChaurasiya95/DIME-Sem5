@@ -58,11 +58,13 @@ class CacheManager:
 
             try:
                 url = self.settings.redis_url.replace("localhost", "127.0.0.1")
+                is_local = "127.0.0.1" in url or "::1" in url
+                timeout = 0.2 if is_local else 3.0
                 self.redis = redis.from_url(
                     url,
                     decode_responses=True,
-                    socket_connect_timeout=0.2,
-                    socket_timeout=0.2,
+                    socket_connect_timeout=timeout,
+                    socket_timeout=timeout,
                 )
             except Exception as e:
                 logger.debug(f"Redis unavailable ({e}); using local memory cache.")
