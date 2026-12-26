@@ -23,7 +23,7 @@ export function TopNavbar({
 }) {
   return (
     <header className="sticky top-0 z-20 w-full bg-white/95 dark:bg-[#1A1816]/95 backdrop-blur-md border-b border-[#EAE4DC] dark:border-[#2E2A25] shadow-[0_1px_2px_rgba(0,0,0,0.02)] transition-colors duration-200">
-      <div className="flex justify-between items-center w-full px-3.5 sm:px-6 h-16">
+      <div className="flex justify-between items-center w-full px-2.5 sm:px-6 h-14 sm:h-16 gap-1.5 sm:gap-2">
         {/* Left side: Mobile Toggle & Desktop Expand Button */}
         <div className="flex items-center gap-2 sm:gap-3">
           <button
@@ -64,7 +64,7 @@ export function TopNavbar({
         </div>
 
         {/* Center: Search & Engine Indicator (Middle of the navbar) */}
-        <div className="flex items-center justify-center gap-2 sm:gap-4 lg:gap-6 flex-1 max-w-2xl mx-auto px-2 sm:px-4 min-w-0">
+        <div className="flex items-center justify-center gap-2 sm:gap-4 lg:gap-6 flex-1 max-w-2xl mx-auto px-1 sm:px-4 min-w-0">
           <div className="w-full max-w-md min-w-0">
             <GlobalSearchModal />
           </div>
@@ -76,7 +76,7 @@ export function TopNavbar({
         </div>
 
         {/* Right side: Actions, Notifications, Profile */}
-        <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
+        <div className="flex items-center gap-1 sm:gap-3 shrink-0">
           {/* Animated Premium Theme Toggle */}
           <ThemeToggle />
 

@@ -325,7 +325,7 @@ export default function MyIdeasPage() {
 
         <div className="flex items-center justify-between sm:justify-end gap-3 flex-wrap">
           {/* Status Tabs */}
-          <div className="flex items-center p-1 rounded-xl bg-canvas-bg border border-border-default text-xs font-semibold">
+          <div className="flex items-center p-1 rounded-xl bg-canvas-bg border border-border-default text-xs font-semibold overflow-x-auto max-w-full">
             <button
               onClick={() => setStatusFilter("all")}
               className={`px-3 py-1.5 rounded-lg transition-colors ${
@@ -574,7 +574,7 @@ export default function MyIdeasPage() {
           })}
         </div>
       ) : (
-        <div className="bg-surface-white rounded-2xl border border-border-default shadow-sm overflow-hidden">
+        <div className="bg-surface-white rounded-2xl border border-border-default shadow-sm overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
               <tr className="bg-canvas-bg/80 border-b border-border-default text-text-muted uppercase tracking-wider font-semibold">
