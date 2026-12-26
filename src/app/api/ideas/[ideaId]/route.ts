@@ -62,9 +62,26 @@ export async function PATCH(req: Request, context: RouteContext) {
       typeof payload?.status === "string"
         ? payload.status.trim().toUpperCase()
         : undefined;
+    const title =
+      typeof payload?.title === "string" ? payload.title.trim() : undefined;
+    const description =
+      typeof payload?.description === "string"
+        ? payload.description.trim()
+        : undefined;
+    const industry =
+      typeof payload?.industry === "string"
+        ? payload.industry.trim()
+        : undefined;
+    const targetAudience =
+      typeof payload?.targetAudience === "string"
+        ? payload.targetAudience.trim()
+        : undefined;
 
     if (status && !allowedStatuses.has(status)) {
       return new NextResponse("Invalid status", { status: 400 });
+    }
+    if (title !== undefined && !title) {
+      return new NextResponse("Title cannot be empty", { status: 400 });
     }
 
     const existing = await prisma.idea.findFirst({
@@ -85,12 +102,58 @@ export async function PATCH(req: Request, context: RouteContext) {
       },
       data: {
         ...(status ? { status } : {}),
+        ...(title !== undefined ? { title } : {}),
+        ...(description !== undefined ? { description } : {}),
+        ...(industry !== undefined ? { industry } : {}),
+        ...(targetAudience !== undefined ? { targetAudience } : {}),
       },
     });
 
     return NextResponse.json(updatedIdea);
   } catch (error: unknown) {
     console.error("IDEA_UPDATE_ERROR", error);
+    return new NextResponse("Internal Error", { status: 500 });
+  }
+}
+
+export async function DELETE(_req: Request, context: RouteContext) {
+  try {
+    const session = await auth();
+
+    if (!session?.user?.id) {
+      return new NextResponse("Unauthorized", { status: 401 });
+    }
+
+    const { ideaId } = await context.params;
+
+    const existing = await prisma.idea.findFirst({
+      where: {
+        id: ideaId,
+        userId: session.user.id,
+      },
+      select: { id: true },
+    });
+
+    if (!existing) {
+      return new NextResponse("Idea not found", { status: 404 });
+    }
+
+    // Clean up associated backend analyses rows (best-effort)
+    try {
+      await prisma.$executeRaw`DELETE FROM analyses WHERE idea_id = ${ideaId}`;
+    } catch (cleanupErr) {
+      console.warn("IDEA_ANALYSES_CLEANUP_SKIPPED", cleanupErr);
+    }
+
+    await prisma.idea.delete({
+      where: {
+        id: ideaId,
+      },
+    });
+
+    return NextResponse.json({ deleted: true, id: ideaId });
+  } catch (error: unknown) {
+    console.error("IDEA_DELETE_ERROR", error);
     return new NextResponse("Internal Error", { status: 500 });
   }
 }

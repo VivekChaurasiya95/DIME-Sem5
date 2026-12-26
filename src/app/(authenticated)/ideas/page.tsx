@@ -10,13 +10,17 @@ import {
   CheckCircle2, 
   AlertCircle, 
   ArrowRight,
-  Filter,
-  Layers,
   LayoutGrid,
   List,
   Loader2,
   Calendar,
-  Sparkles
+  MoreVertical,
+  Pencil,
+  Trash2,
+  Copy,
+  ExternalLink,
+  X,
+  ArrowUpDown
 } from "lucide-react";
 
 interface IdeaItem {
@@ -40,7 +44,21 @@ export default function MyIdeasPage() {
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [sortBy, setSortBy] = useState<"newest" | "updated" | "score" | "title">("newest");
   const [viewMode, setViewMode] = useState<"grid" | "table">("grid");
+
+  // Workspace actions state
+  const [openMenuId, setOpenMenuId] = useState<string | null>(null);
+  const [editingIdea, setEditingIdea] = useState<IdeaItem | null>(null);
+  const [editTitle, setEditTitle] = useState("");
+  const [editIndustry, setEditIndustry] = useState("");
+  const [editDescription, setEditDescription] = useState("");
+  const [savingEdit, setSavingEdit] = useState(false);
+
+  const [deletingIdea, setDeletingIdea] = useState<IdeaItem | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [duplicatingId, setDuplicatingId] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
 
   useEffect(() => {
     fetch("/api/ideas")
@@ -52,6 +70,128 @@ export default function MyIdeasPage() {
       .catch((e) => console.error("Error fetching ideas:", e))
       .finally(() => setLoading(false));
   }, []);
+
+  useEffect(() => {
+    const handleGlobalClick = () => setOpenMenuId(null);
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setOpenMenuId(null);
+        if (!savingEdit) setEditingIdea(null);
+        if (!isDeleting) setDeletingIdea(null);
+      }
+    };
+    window.addEventListener("click", handleGlobalClick);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener("click", handleGlobalClick);
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [savingEdit, isDeleting]);
+
+  const openEditModal = (idea: IdeaItem) => {
+    setActionError(null);
+    setEditingIdea(idea);
+    setEditTitle(idea.title);
+    setEditIndustry(idea.industry || "");
+    setEditDescription(idea.description || "");
+    setOpenMenuId(null);
+  };
+
+  const handleSaveEdit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingIdea) return;
+    const trimmedTitle = editTitle.trim();
+    if (!trimmedTitle) {
+      setActionError("Workspace title cannot be empty.");
+      return;
+    }
+
+    setSavingEdit(true);
+    setActionError(null);
+    try {
+      const res = await fetch(`/api/ideas/${editingIdea.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title: trimmedTitle,
+          industry: editIndustry.trim(),
+          description: editDescription.trim(),
+        }),
+      });
+      if (!res.ok) {
+        const msg = await res.text();
+        throw new Error(msg || "Failed to update workspace");
+      }
+      const updated = await res.json();
+      setIdeas((prev) =>
+        prev.map((item) =>
+          item.id === editingIdea.id
+            ? {
+                ...item,
+                title: updated.title ?? trimmedTitle,
+                industry: updated.industry ?? editIndustry.trim(),
+                description: updated.description ?? editDescription.trim(),
+                updatedAt: updated.updatedAt ?? new Date().toISOString(),
+              }
+            : item
+        )
+      );
+      setEditingIdea(null);
+    } catch (err: unknown) {
+      setActionError(err instanceof Error ? err.message : "Failed to update workspace");
+    } finally {
+      setSavingEdit(false);
+    }
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!deletingIdea) return;
+    setIsDeleting(true);
+    setActionError(null);
+    try {
+      const res = await fetch(`/api/ideas/${deletingIdea.id}`, {
+        method: "DELETE",
+      });
+      if (!res.ok) {
+        const msg = await res.text();
+        throw new Error(msg || "Failed to delete workspace");
+      }
+      setIdeas((prev) => prev.filter((item) => item.id !== deletingIdea.id));
+      setDeletingIdea(null);
+    } catch (err: unknown) {
+      setActionError(err instanceof Error ? err.message : "Failed to delete workspace");
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
+  const handleDuplicate = async (idea: IdeaItem) => {
+    setOpenMenuId(null);
+    setDuplicatingId(idea.id);
+    setActionError(null);
+    try {
+      const res = await fetch("/api/ideas", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title: `${idea.title} (Copy)`,
+          description: idea.description,
+          industry: idea.industry,
+          targetAudience: idea.targetAudience || "",
+        }),
+      });
+      if (!res.ok) {
+        const msg = await res.text();
+        throw new Error(msg || "Failed to duplicate workspace");
+      }
+      const created = await res.json();
+      setIdeas((prev) => [created, ...prev]);
+    } catch (err: unknown) {
+      setActionError(err instanceof Error ? err.message : "Failed to duplicate workspace");
+    } finally {
+      setDuplicatingId(null);
+    }
+  };
 
   const renderStatusBadge = (status: string) => {
     const s = (status || "").toUpperCase();
@@ -124,6 +264,19 @@ export default function MyIdeasPage() {
     }
     if (statusFilter === "draft") return s === "DRAFT";
     return true;
+  }).sort((a, b) => {
+    if (sortBy === "title") {
+      return a.title.localeCompare(b.title);
+    }
+    if (sortBy === "score") {
+      const scoreA = a.opportunityScore ?? a.overallViability ?? -1;
+      const scoreB = b.opportunityScore ?? b.overallViability ?? -1;
+      return scoreB - scoreA;
+    }
+    if (sortBy === "updated") {
+      return new Date(b.updatedAt || b.createdAt).getTime() - new Date(a.updatedAt || a.createdAt).getTime();
+    }
+    return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
   });
 
   return (
@@ -206,6 +359,22 @@ export default function MyIdeasPage() {
             </button>
           </div>
 
+          {/* Sort Selector */}
+          <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-canvas-bg border border-border-default text-xs text-text-secondary">
+            <ArrowUpDown className="w-3.5 h-3.5 text-text-muted" />
+            <select
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value as "newest" | "updated" | "score" | "title")}
+              aria-label="Sort workspaces"
+              className="bg-transparent text-xs font-semibold text-text-strong focus:outline-none cursor-pointer"
+            >
+              <option value="newest">Newest</option>
+              <option value="updated">Recently Updated</option>
+              <option value="score">Highest Score</option>
+              <option value="title">Title (A–Z)</option>
+            </select>
+          </div>
+
           {/* Grid vs Table View Mode */}
           <div className="flex items-center p-1 rounded-xl bg-canvas-bg border border-border-default">
             <button
@@ -235,6 +404,16 @@ export default function MyIdeasPage() {
           </div>
         </div>
       </div>
+
+      {/* Error banner */}
+      {actionError && !editingIdea && !deletingIdea && (
+        <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium flex items-center justify-between">
+          <span>{actionError}</span>
+          <button onClick={() => setActionError(null)} className="p-1 hover:bg-rose-100 rounded">
+            <X className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      )}
 
       {/* 3. Ideas Grid or Table */}
       {loading ? (
@@ -273,7 +452,70 @@ export default function MyIdeasPage() {
                       {idea.industry || "General"}
                     </span>
 
-                    {renderStatusBadge(idea.status)}
+                    <div className="flex items-center gap-1.5 relative">
+                      {renderStatusBadge(idea.status)}
+
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setOpenMenuId(openMenuId === idea.id ? null : idea.id);
+                        }}
+                        className="p-1 rounded-lg text-text-muted hover:text-text-strong hover:bg-canvas-bg transition-colors cursor-pointer"
+                        title="Workspace options"
+                        aria-label="Workspace options"
+                      >
+                        {duplicatingId === idea.id ? (
+                          <Loader2 className="w-4 h-4 animate-spin text-primary" />
+                        ) : (
+                          <MoreVertical className="w-4 h-4" />
+                        )}
+                      </button>
+
+                      {openMenuId === idea.id && (
+                        <div
+                          onClick={(e) => e.stopPropagation()}
+                          className="absolute right-0 top-8 z-30 w-44 rounded-xl bg-surface-white border border-border-default shadow-lg py-1.5 text-xs"
+                        >
+                          <Link
+                            href={`/ideas/${idea.id}`}
+                            className="flex items-center gap-2 px-3 py-2 text-text-strong hover:bg-canvas-bg transition-colors"
+                          >
+                            <ExternalLink className="w-3.5 h-3.5 text-text-muted" />
+                            <span>Open Workspace</span>
+                          </Link>
+                          <button
+                            type="button"
+                            onClick={() => openEditModal(idea)}
+                            className="w-full flex items-center gap-2 px-3 py-2 text-text-strong hover:bg-canvas-bg transition-colors text-left cursor-pointer"
+                          >
+                            <Pencil className="w-3.5 h-3.5 text-text-muted" />
+                            <span>Rename / Edit</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDuplicate(idea)}
+                            className="w-full flex items-center gap-2 px-3 py-2 text-text-strong hover:bg-canvas-bg transition-colors text-left cursor-pointer"
+                          >
+                            <Copy className="w-3.5 h-3.5 text-text-muted" />
+                            <span>Duplicate</span>
+                          </button>
+                          <div className="my-1 border-t border-border-default" />
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setActionError(null);
+                              setDeletingIdea(idea);
+                              setOpenMenuId(null);
+                            }}
+                            className="w-full flex items-center gap-2 px-3 py-2 text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors text-left cursor-pointer"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                            <span>Delete Workspace</span>
+                          </button>
+                        </div>
+                      )}
+                    </div>
                   </div>
 
                   <div>
@@ -357,18 +599,204 @@ export default function MyIdeasPage() {
                     {new Date(idea.updatedAt || idea.createdAt).toLocaleDateString()}
                   </td>
                   <td className="py-4 px-5 text-right">
-                    <Link
-                      href={`/ideas/${idea.id}`}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-border-default hover:bg-canvas-bg text-text-strong font-semibold transition-colors"
-                    >
-                      <span>Workspace</span>
-                      <ArrowRight className="w-3 h-3" />
-                    </Link>
+                    <div className="inline-flex items-center justify-end gap-1.5">
+                      <Link
+                        href={`/ideas/${idea.id}`}
+                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-border-default hover:bg-canvas-bg text-text-strong font-semibold transition-colors"
+                      >
+                        <span>Workspace</span>
+                        <ArrowRight className="w-3 h-3" />
+                      </Link>
+                      <button
+                        type="button"
+                        onClick={() => openEditModal(idea)}
+                        className="p-1.5 rounded-lg border border-border-default hover:bg-canvas-bg text-text-muted hover:text-text-strong transition-colors cursor-pointer"
+                        title="Rename / Edit Workspace"
+                      >
+                        <Pencil className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDuplicate(idea)}
+                        disabled={duplicatingId === idea.id}
+                        className="p-1.5 rounded-lg border border-border-default hover:bg-canvas-bg text-text-muted hover:text-text-strong transition-colors cursor-pointer disabled:opacity-50"
+                        title="Duplicate Workspace"
+                      >
+                        {duplicatingId === idea.id ? (
+                          <Loader2 className="w-3.5 h-3.5 animate-spin text-primary" />
+                        ) : (
+                          <Copy className="w-3.5 h-3.5" />
+                        )}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setActionError(null);
+                          setDeletingIdea(idea);
+                        }}
+                        className="p-1.5 rounded-lg border border-border-default hover:bg-rose-50 hover:border-rose-200 text-text-muted hover:text-rose-600 transition-colors cursor-pointer"
+                        title="Delete Workspace"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
+        </div>
+      )}
+
+      {/* Rename / Edit Workspace Modal */}
+      {editingIdea && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4"
+          onClick={() => !savingEdit && setEditingIdea(null)}
+        >
+          <div
+            className="w-full max-w-md rounded-2xl bg-surface-white border border-border-default shadow-xl p-6 space-y-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between">
+              <div>
+                <h2 className="text-base font-bold text-text-strong">Rename & Edit Workspace</h2>
+                <p className="text-xs text-text-muted mt-0.5">
+                  Update the workspace title, industry, or concept summary.
+                </p>
+              </div>
+              <button
+                type="button"
+                disabled={savingEdit}
+                onClick={() => setEditingIdea(null)}
+                className="p-1.5 rounded-lg text-text-muted hover:bg-canvas-bg hover:text-text-strong cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {actionError && (
+              <div className="p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-xs">
+                {actionError}
+              </div>
+            )}
+
+            <form onSubmit={handleSaveEdit} className="space-y-3.5">
+              <div>
+                <label className="block text-xs font-semibold text-text-strong mb-1">
+                  Workspace Name
+                </label>
+                <input
+                  type="text"
+                  value={editTitle}
+                  onChange={(e) => setEditTitle(e.target.value)}
+                  required
+                  maxLength={200}
+                  className="w-full px-3 py-2 rounded-xl bg-canvas-bg border border-border-default text-xs sm:text-sm text-text-strong focus:outline-none focus:ring-1 focus:ring-primary"
+                  placeholder="Enter workspace name"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-text-strong mb-1">
+                  Industry / Domain
+                </label>
+                <input
+                  type="text"
+                  value={editIndustry}
+                  onChange={(e) => setEditIndustry(e.target.value)}
+                  maxLength={120}
+                  className="w-full px-3 py-2 rounded-xl bg-canvas-bg border border-border-default text-xs sm:text-sm text-text-strong focus:outline-none focus:ring-1 focus:ring-primary"
+                  placeholder="e.g., AI Security / Enterprise Software"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-text-strong mb-1">
+                  Description
+                </label>
+                <textarea
+                  rows={3}
+                  value={editDescription}
+                  onChange={(e) => setEditDescription(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl bg-canvas-bg border border-border-default text-xs sm:text-sm text-text-strong focus:outline-none focus:ring-1 focus:ring-primary resize-none"
+                  placeholder="Brief summary of the product idea..."
+                />
+              </div>
+
+              <div className="flex items-center justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  disabled={savingEdit}
+                  onClick={() => setEditingIdea(null)}
+                  className="px-4 py-2 rounded-xl border border-border-default text-xs font-semibold text-text-secondary hover:bg-canvas-bg cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={savingEdit}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary text-white text-xs font-semibold hover:bg-brand-hover disabled:opacity-60 cursor-pointer"
+                >
+                  {savingEdit && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                  <span>Save Changes</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Delete Confirmation Modal */}
+      {deletingIdea && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4"
+          onClick={() => !isDeleting && setDeletingIdea(null)}
+        >
+          <div
+            className="w-full max-w-md rounded-2xl bg-surface-white border border-border-default shadow-xl p-6 space-y-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start gap-3">
+              <div className="p-2.5 rounded-xl bg-rose-50 text-rose-600 border border-rose-200 shrink-0">
+                <Trash2 className="w-5 h-5" />
+              </div>
+              <div>
+                <h2 className="text-base font-bold text-text-strong">Delete Workspace?</h2>
+                <p className="text-xs text-text-secondary mt-1 leading-relaxed">
+                  Are you sure you want to permanently delete{" "}
+                  <span className="font-semibold text-text-strong">&ldquo;{deletingIdea.title}&rdquo;</span>?
+                  This will remove all associated notes, tasks, and analysis history. This action cannot be undone.
+                </p>
+              </div>
+            </div>
+
+            {actionError && (
+              <div className="p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-xs">
+                {actionError}
+              </div>
+            )}
+
+            <div className="flex items-center justify-end gap-2 pt-2">
+              <button
+                type="button"
+                disabled={isDeleting}
+                onClick={() => setDeletingIdea(null)}
+                className="px-4 py-2 rounded-xl border border-border-default text-xs font-semibold text-text-secondary hover:bg-canvas-bg cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={isDeleting}
+                onClick={handleConfirmDelete}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-semibold hover:bg-rose-700 disabled:opacity-60 cursor-pointer"
+              >
+                {isDeleting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                <span>Delete Workspace</span>
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </div>
