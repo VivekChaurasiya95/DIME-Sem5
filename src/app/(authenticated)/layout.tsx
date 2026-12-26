@@ -34,14 +34,14 @@ export default function AuthenticatedLayout({
   }, []);
 
   return (
-    <div className="flex h-screen app-bg-gradient text-text-strong font-body-md overflow-hidden antialiased">
+    <div className="flex h-dvh app-bg-gradient text-text-strong font-body-md overflow-hidden antialiased">
       <Sidebar isOpen={isSidebarOpen} setIsOpen={setIsSidebarOpen} />
-      <div className="flex-1 flex flex-col min-w-0 h-screen overflow-hidden">
+      <div className="flex-1 flex flex-col min-w-0 h-dvh overflow-hidden">
         <TopNavbar
           toggleSidebar={() => setIsSidebarOpen(!isSidebarOpen)}
           isSidebarOpen={isSidebarOpen}
         />
-        <main className="flex-1 overflow-y-auto overflow-x-hidden min-w-0">
+        <main className="flex-1 overflow-y-auto overflow-x-hidden min-w-0 pt-14 sm:pt-16 lg:pt-0">
           {children}
         </main>
       </div>

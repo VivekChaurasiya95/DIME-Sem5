@@ -22,7 +22,7 @@ export function TopNavbar({
   isSidebarOpen?: boolean;
 }) {
   return (
-    <header className="sticky top-0 z-20 w-full bg-white/95 dark:bg-[#1A1816]/95 backdrop-blur-md border-b border-[#EAE4DC] dark:border-[#2E2A25] shadow-[0_1px_2px_rgba(0,0,0,0.02)] transition-colors duration-200">
+    <header className="fixed top-0 left-0 right-0 z-30 lg:sticky lg:z-20 shrink-0 w-full bg-white/95 dark:bg-[#1A1816]/95 backdrop-blur-md border-b border-[#EAE4DC] dark:border-[#2E2A25] shadow-[0_1px_2px_rgba(0,0,0,0.02)] transition-colors duration-200">
       <div className="flex justify-between items-center w-full px-2.5 sm:px-6 h-14 sm:h-16 gap-1.5 sm:gap-2">
         {/* Left side: Mobile Toggle & Desktop Expand Button */}
         <div className="flex items-center gap-2 sm:gap-3">
