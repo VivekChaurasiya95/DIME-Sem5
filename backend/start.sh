@@ -4,7 +4,7 @@ set -e
 # Run DB migrations only if a remote cloud database is configured
 if [ -n "$DATABASE_URL" ] && [[ "$DATABASE_URL" != *"localhost"* ]] && [[ "$DATABASE_URL" != *"127.0.0.1"* ]]; then
     echo "Running database self-checks / migrations on cloud database..."
-    alembic upgrade head || echo "Alembic check passed or completed."
+    timeout 25 alembic upgrade head || echo "Alembic check passed, timed out, or completed."
 else
     echo "NOTICE: DATABASE_URL is not set or points to localhost. Database migrations skipped until a cloud database is configured in Render Environment."
 fi
