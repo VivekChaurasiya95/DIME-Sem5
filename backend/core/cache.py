@@ -9,6 +9,7 @@ import json
 import logging
 import socket
 from typing import Any
+from urllib.parse import urlparse
 
 try:
     import redis.asyncio as redis
@@ -30,22 +31,19 @@ class CacheManager:
         self._connection_failed: bool = False
 
     def _can_connect_socket(self) -> bool:
-        """Instantaneous probe (0.05s) to check if Redis port is reachable without DNS hanging."""
+        """Fast probe to check if Redis port is reachable without DNS hanging."""
         try:
-            url = self.settings.redis_url.replace("localhost", "127.0.0.1")
-            # Parse host & port
-            host = "127.0.0.1"
-            port = 6381
-            if "://" in url:
-                part = url.split("://", 1)[1].split("/", 1)[0]
-                if ":" in part:
-                    h, p = part.split(":")
-                    host = h or "127.0.0.1"
-                    port = int(p)
-            sock = socket.create_connection((host, port), timeout=0.05)
+            parsed = urlparse(self.settings.redis_url)
+            host = parsed.hostname or "127.0.0.1"
+            if host == "localhost":
+                host = "127.0.0.1"
+            port = parsed.port or 6379
+            timeout = 0.1 if host in ("127.0.0.1", "::1") else 2.0
+            sock = socket.create_connection((host, port), timeout=timeout)
             sock.close()
             return True
-        except Exception:
+        except Exception as exc:
+            logger.debug("Redis socket probe failed: %s", exc)
             return False
 
     async def connect(self) -> None:

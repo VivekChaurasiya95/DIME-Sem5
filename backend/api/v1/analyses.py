@@ -20,7 +20,7 @@ logger = logging.getLogger(__name__)
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import StreamingResponse
 
-from backend.core.database import AsyncSession, get_db
+from backend.core.database import AsyncSession, async_session_factory, get_db
 from backend.core.cache import get_redis_client
 from backend.models.analysis import Analysis, AnalysisStatus
 from backend.worker.tasks import run_analysis_pipeline
@@ -262,8 +262,44 @@ async def get_analysis_events(
         if analysis.status in (AnalysisStatus.COMPLETED, AnalysisStatus.FAILED):
             return
 
-        # 3. Subscribe to Redis Pub/Sub for new events
+        # 3. Subscribe to Redis Pub/Sub for new events (or fall back to DB polling if Redis is unavailable)
         redis = await get_redis_client()
+        if redis is None:
+            logger.warning("redis_unavailable_using_db_polling_for_sse analysis_id=%s", resolved_id)
+            last_state = (analysis.status, analysis.current_stage, analysis.progress)
+            while True:
+                if await request.is_disconnected():
+                    break
+                await asyncio.sleep(1.5)
+                try:
+                    async with async_session_factory() as poll_db:
+                        res = await poll_db.execute(
+                            select(Analysis).where(Analysis.id == resolved_id)
+                        )
+                        current = res.scalar_one_or_none()
+                    if current is None:
+                        break
+                    state = (current.status, current.current_stage, current.progress)
+                    if state != last_state:
+                        last_state = state
+                        payload: dict[str, Any] = {
+                            "type": "analysis_status",
+                            "analysis_id": current.id,
+                            "status": current.status,
+                            "stage": current.current_stage or "PENDING",
+                            "progress": current.progress,
+                        }
+                        if current.error_message:
+                            payload["error"] = current.error_message
+                        yield f"data: {json.dumps(payload)}\n\n"
+                    else:
+                        yield ": keepalive\n\n"
+                    if current.status in (AnalysisStatus.COMPLETED, AnalysisStatus.FAILED):
+                        break
+                except Exception as poll_exc:
+                    logger.debug("sse_db_poll_error error=%s", poll_exc)
+            return
+
         pubsub = redis.pubsub()
         channel = f"analysis:events:{resolved_id}"
         await pubsub.subscribe(channel)

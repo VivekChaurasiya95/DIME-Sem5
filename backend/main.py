@@ -24,11 +24,28 @@ from fastapi.responses import JSONResponse
 
 from backend.api.v1.router import api_v1_router
 from backend.core.config import get_settings
-from backend.core.database import async_session_factory
+from backend.core.database import async_session_factory, engine
 from backend.core.exceptions import DimeError
 from backend.core.logging import get_logger, setup_logging
 
 logger = get_logger(__name__)
+
+
+async def _ensure_analysis_status_enum() -> None:
+    """Self-heal: ensure 'RUNNING' exists in PostgreSQL analysis_status enum."""
+    try:
+        from sqlalchemy import text
+
+        async with engine.connect() as conn:
+            autocommit_conn = await conn.execution_options(isolation_level="AUTOCOMMIT")
+            await autocommit_conn.execute(
+                text(
+                    "ALTER TYPE analysis_status ADD VALUE IF NOT EXISTS 'RUNNING' AFTER 'PENDING'"
+                )
+            )
+        logger.info("analysis_status_enum_verified")
+    except Exception as exc:
+        logger.warning("analysis_status_enum_ensure_skipped", error=str(exc))
 
 
 async def _ensure_comparison_tables() -> None:
@@ -56,6 +73,7 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
         environment=settings.environment,
         cors_origins=settings.cors_origins,
     )
+    await _ensure_analysis_status_enum()
     await _ensure_comparison_tables()
     yield
     logger.info("dime_backend_shutting_down")
