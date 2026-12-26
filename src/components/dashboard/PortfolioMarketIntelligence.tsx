@@ -88,11 +88,11 @@ export function PortfolioMarketIntelligence({
         </div>
 
         {/* Tab Controls */}
-        <div className="flex items-center bg-slate-100 dark:bg-slate-800/80 p-0.5 rounded-lg border border-slate-200/60 dark:border-slate-700/60 text-xs">
+        <div className="flex items-center w-fit max-w-full overflow-x-auto bg-slate-100 dark:bg-slate-800/80 p-0.5 rounded-lg border border-slate-200/60 dark:border-slate-700/60 text-xs shrink-0">
           <button
             onClick={() => setActiveTab("coverage")}
             className={cn(
-              "px-3 py-1.5 rounded-md font-semibold transition-all cursor-pointer",
+              "px-3 py-1.5 rounded-md font-semibold transition-all cursor-pointer whitespace-nowrap",
               activeTab === "coverage"
                 ? "bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-2xs"
                 : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
@@ -103,7 +103,7 @@ export function PortfolioMarketIntelligence({
           <button
             onClick={() => setActiveTab("industries")}
             className={cn(
-              "px-3 py-1.5 rounded-md font-semibold transition-all cursor-pointer",
+              "px-3 py-1.5 rounded-md font-semibold transition-all cursor-pointer whitespace-nowrap",
               activeTab === "industries"
                 ? "bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-2xs"
                 : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
@@ -114,7 +114,7 @@ export function PortfolioMarketIntelligence({
           <button
             onClick={() => setActiveTab("sources")}
             className={cn(
-              "px-3 py-1.5 rounded-md font-semibold transition-all cursor-pointer",
+              "px-3 py-1.5 rounded-md font-semibold transition-all cursor-pointer whitespace-nowrap",
               activeTab === "sources"
                 ? "bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-2xs"
                 : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
@@ -136,11 +136,11 @@ export function PortfolioMarketIntelligence({
               </div>
             ) : (
               <div className="space-y-2.5">
-                <div className="grid grid-cols-12 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 px-3 pb-2 border-b border-slate-100 dark:border-slate-800">
-                  <span className="col-span-5 sm:col-span-5">Validated Idea</span>
-                  <span className="col-span-3 sm:col-span-3 text-right">Evidence Citations</span>
-                  <span className="col-span-2 sm:col-span-2 text-right hidden sm:block">Sources Used</span>
-                  <span className="col-span-4 sm:col-span-2 text-right">Validation Score</span>
+                <div className="grid grid-cols-12 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 px-3 pb-2 border-b border-slate-100 dark:border-slate-800 gap-2">
+                  <span className="col-span-5">Validated Idea</span>
+                  <span className="col-span-3 text-right">Citations</span>
+                  <span className="col-span-2 text-right hidden md:block">Sources</span>
+                  <span className="col-span-4 md:col-span-2 text-right">Score</span>
                 </div>
 
                 {coverage.map((item, idx) => {
@@ -151,9 +151,9 @@ export function PortfolioMarketIntelligence({
                   return (
                     <div
                       key={targetId || idx}
-                      className="group grid grid-cols-12 items-center p-3 rounded-xl bg-slate-50/60 dark:bg-slate-800/40 hover:bg-slate-100/70 dark:hover:bg-slate-800/80 border border-slate-100 dark:border-slate-800/80 text-xs transition-colors"
+                      className="group grid grid-cols-12 items-center gap-2 p-3 rounded-xl bg-slate-50/60 dark:bg-slate-800/40 hover:bg-slate-100/70 dark:hover:bg-slate-800/80 border border-slate-100 dark:border-slate-800/80 text-xs transition-colors"
                     >
-                      <div className="col-span-5 sm:col-span-5 flex items-center gap-2.5 min-w-0 pr-2">
+                      <div className="col-span-5 flex items-center gap-2.5 min-w-0 pr-1">
                         <span className="w-5 h-5 rounded-md bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 font-bold text-[10px] flex items-center justify-center shrink-0">
                           {idx + 1}
                         </span>
@@ -173,15 +173,15 @@ export function PortfolioMarketIntelligence({
                         </div>
                       </div>
 
-                      <div className="col-span-3 sm:col-span-3 text-right font-bold text-purple-600 dark:text-purple-400 text-xs sm:text-sm">
+                      <div className="col-span-3 text-right font-bold text-purple-600 dark:text-purple-400 text-xs whitespace-nowrap">
                         {item.evidenceCount} citations
                       </div>
 
-                      <div className="col-span-2 sm:col-span-2 text-right text-slate-600 dark:text-slate-300 font-semibold hidden sm:block text-xs">
+                      <div className="col-span-2 text-right text-slate-600 dark:text-slate-300 font-semibold hidden md:block text-xs whitespace-nowrap">
                         {sourcesCount} sources
                       </div>
 
-                      <div className="col-span-4 sm:col-span-2 text-right flex items-center justify-end gap-1.5">
+                      <div className="col-span-4 md:col-span-2 text-right flex items-center justify-end gap-1.5 whitespace-nowrap">
                         <span className="font-bold text-slate-900 dark:text-white text-xs sm:text-sm">
                           {score > 0 ? `${score} / 100` : "Validated"}
                         </span>
@@ -237,9 +237,9 @@ export function PortfolioMarketIntelligence({
 
         {/* Tab 3: Source Types Distribution */}
         {activeTab === "sources" && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {sources.length === 0 ? (
-              <div className="col-span-4 py-8 text-center text-slate-500 text-xs">
+              <div className="col-span-2 py-8 text-center text-slate-500 text-xs">
                 No external research sources recorded yet.
               </div>
             ) : (

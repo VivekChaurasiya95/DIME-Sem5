@@ -162,11 +162,12 @@ export default function DashboardPage() {
 
       {/* 3. Core Intelligence Grid (Recent Analyses Table & Viability Matrix on Left, Opportunity & Signals on Right) */}
       <section className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start" aria-label="Core Analytics">
-        {/* Left Column (2/3 width): Table + 2D Viability Scatter Matrix + Pillar Benchmark */}
+        {/* Left Column (2/3 width): Table + 2D Viability Scatter Matrix + Pillar Benchmark + Portfolio Intelligence */}
         <div className="lg:col-span-2 space-y-6">
           <RecentAnalysesTable />
           <PortfolioValidationMatrix data={data?.validationMatrix} isLoading={loading} />
           <PortfolioValidationBenchmark data={data?.benchmarkData} isLoading={loading} />
+          <PortfolioMarketIntelligence data={data?.portfolioIntelligence} isLoading={loading} />
         </div>
 
         {/* Right Column (1/3 width): Opportunity Distribution & Market Signals */}
@@ -177,12 +178,7 @@ export default function DashboardPage() {
         </div>
       </section>
 
-      {/* 4. Portfolio Market Intelligence (Research Depth, Industries, Source Types) */}
-      <section aria-label="Portfolio Cross-Idea Intelligence">
-        <PortfolioMarketIntelligence data={data?.portfolioIntelligence} isLoading={loading} />
-      </section>
-
-      {/* 5. Infrastructure & Pipeline Health (Two Columns) */}
+      {/* 4. Infrastructure & Pipeline Health (Two Columns) */}
       <section className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch" aria-label="Research Pipeline Infrastructure">
         <ResearchSourceIntelligence sources={data?.researchSourcesHealth} isLoading={loading} />
         <PipelineHealth data={data?.pipelineHealth} isLoading={loading} />
