@@ -48,8 +48,8 @@ export function ValidationModeSelector({
   ];
 
   return (
-    <div className="w-full mb-10">
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 lg:gap-5">
+    <div className="w-full mb-6 sm:mb-8">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5 sm:gap-4">
         {modes.map((mode) => {
           const isSelected = selectedMode === mode.id;
           const Icon = mode.icon;

@@ -205,14 +205,9 @@ export function Sidebar({
                 <DimeLogo size="md" />
               </Link>
               {isOpen && (
-                <div className="flex flex-col min-w-0">
-                  <span className="text-[18px] font-black tracking-tight text-[#171717] dark:text-[#F4F0E9] leading-none">
-                    DIME
-                  </span>
-                  <span className="text-[11px] font-medium text-[#898078] dark:text-[#9A9085] leading-tight mt-0.5">
-                    Product Intelligence
-                  </span>
-                </div>
+                <span className="text-[19px] font-black tracking-tight text-[#171717] dark:text-[#F4F0E9] leading-none">
+                  DIME
+                </span>
               )}
             </div>
 

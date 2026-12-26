@@ -276,30 +276,21 @@ export default function ComparisonAnalysisDashboard() {
           SECTION 1: PAGE HEADER
           ========================================================================= */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-primary">
-              Decision Intelligence
-            </span>
-            <span className="text-xs text-text-muted">•</span>
-            <span className="text-xs font-medium text-text-muted">
-              Evidence-Backed Multi-Vector Synthesis
-            </span>
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-text-strong tracking-tight mt-1">
+        <div className="min-w-0">
+          <h1 className="text-2xl sm:text-3xl font-bold text-text-strong tracking-tight">
             Comparison Analysis
           </h1>
-          <p className="text-sm text-text-secondary mt-1">
-            Compare candidate ideas side-by-side across market demand, novelty moats, feasibility, and downside execution risk.
+          <p className="text-sm text-text-secondary mt-1 max-w-2xl">
+            Compare candidate ideas side-by-side across demand, novelty, feasibility, and execution risk.
           </p>
         </div>
 
         {/* Primary CTA: Opens Idea Selection Drawer */}
-        <div className="flex items-center gap-3 self-start sm:self-auto">
+        <div className="flex items-center gap-3 w-full sm:w-auto shrink-0">
           <button
             type="button"
             onClick={() => setIsDrawerOpen(true)}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary hover:bg-brand-hover text-white text-xs sm:text-sm font-bold shadow-sm shadow-orange-500/20 active:scale-95 transition-all cursor-pointer"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 h-10 px-5 rounded-xl bg-primary hover:bg-brand-hover text-white text-xs sm:text-sm font-semibold shadow-sm shadow-orange-500/20 active:scale-95 transition-all cursor-pointer whitespace-nowrap"
           >
             <Plus className="w-4 h-4 stroke-[2.5]" />
             <span>Compare Ideas</span>

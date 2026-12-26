@@ -527,16 +527,16 @@ export function DescribeIdeaView({
       </div>
 
       {/* Example Prompts Inspiration Section */}
-      <div className="p-6 rounded-3xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-900/40 space-y-4">
+      <div className="p-4 sm:p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-surface-white dark:bg-slate-900/40 space-y-3">
         <div className="flex items-center gap-2">
-          <Lightbulb className="w-4 h-4 text-dime-orange" />
-          <h3 className="text-[14px] font-bold text-slate-800 dark:text-slate-200">
-            Need inspiration? Try an example.
+          <Lightbulb className="w-4 h-4 text-dime-orange shrink-0" />
+          <h3 className="text-[13px] font-bold text-slate-800 dark:text-slate-200">
+            Try an example
           </h3>
         </div>
 
-        {/* Categories Chips */}
-        <div className="flex flex-wrap gap-2">
+        {/* Responsive Example Chips */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
           {EXAMPLE_CATEGORIES.map((ex) => {
             const isCatSelected = selectedCategory === ex.category;
             return (
@@ -545,14 +545,18 @@ export function DescribeIdeaView({
                 type="button"
                 onClick={() => handleApplyExample(ex.text, ex.category)}
                 className={cn(
-                  "text-[12px] font-semibold px-3 py-1.5 rounded-xl border transition-all text-left flex items-center gap-1.5 cursor-pointer",
+                  "w-full min-w-0 text-left px-3.5 py-2.5 rounded-xl border transition-all flex flex-col gap-0.5 cursor-pointer",
                   isCatSelected
-                    ? "bg-white dark:bg-slate-800 text-dime-orange border-orange-200 dark:border-orange-900/50 shadow-sm"
-                    : "bg-white dark:bg-slate-900/80 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-700 hover:border-slate-300 hover:text-slate-900"
+                    ? "bg-orange-50/70 dark:bg-orange-950/30 text-dime-orange border-orange-300 dark:border-orange-900/50 shadow-xs"
+                    : "bg-canvas-bg/60 dark:bg-slate-900/80 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-slate-300 hover:bg-white dark:hover:bg-slate-800"
                 )}
               >
-                <span>{ex.category}</span>
-                <span className="text-[10px] text-slate-400">({ex.title})</span>
+                <span className="text-[12px] font-semibold leading-tight truncate">
+                  {ex.category}
+                </span>
+                <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 leading-snug line-clamp-1">
+                  {ex.title}
+                </span>
               </button>
             );
           })}
@@ -560,39 +564,39 @@ export function DescribeIdeaView({
       </div>
 
       {/* Action Buttons Footer */}
-      <div className="pt-6 border-t border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="pt-5 border-t border-slate-200 dark:border-slate-800 flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-3">
         <button
           type="button"
           onClick={handleSaveDraft}
           disabled={isSavingDraft || isExtracting || isSubmittingValidation}
-          className="px-4 py-2 text-[13px] font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-colors flex items-center gap-2 order-2 sm:order-1"
+          className="w-full sm:w-auto h-11 px-4 rounded-xl text-[13px] font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap"
         >
           {isSavingDraft ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
           Save as Draft
         </button>
 
-        <div className="flex items-center gap-3 order-1 sm:order-2">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full sm:w-auto">
           <button
             type="button"
             onClick={handleReviewDetails}
             disabled={!isValid || isExtracting || isSubmittingValidation}
             className={cn(
-              "h-11 px-5 rounded-xl border text-[13px] font-semibold flex items-center gap-2 transition-all",
+              "w-full sm:w-auto h-11 px-5 rounded-xl border text-[13px] font-semibold flex items-center justify-center gap-2 transition-all whitespace-nowrap",
               isValid
-                ? "bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800"
+                ? "bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
                 : "opacity-50 cursor-not-allowed bg-slate-50 dark:bg-slate-900 text-slate-400 border-slate-200"
             )}
             title="Inspect and edit extracted attributes before starting validation"
           >
             {isExtracting ? (
               <>
-                <Loader2 className="w-4 h-4 animate-spin" />
+                <Loader2 className="w-4 h-4 animate-spin shrink-0" />
                 <span>Extracting...</span>
               </>
             ) : (
               <>
-                <Layers className="w-4 h-4 text-slate-400" />
-                <span>Review Structured Details</span>
+                <Layers className="w-4 h-4 text-slate-400 shrink-0" />
+                <span>Review Details</span>
               </>
             )}
           </button>
@@ -602,19 +606,19 @@ export function DescribeIdeaView({
             onClick={() => handleStartValidation()}
             disabled={!isValid || isExtracting || isSubmittingValidation}
             className={cn(
-              "h-11 px-7 rounded-xl text-[14px] font-semibold flex items-center gap-2 transition-all shadow-sm bg-dime-orange text-white hover:bg-orange-600 hover:shadow",
+              "w-full sm:w-auto h-11 px-6 rounded-xl text-[13px] sm:text-[14px] font-semibold flex items-center justify-center gap-2 transition-all shadow-sm bg-dime-orange text-white hover:bg-orange-600 hover:shadow cursor-pointer whitespace-nowrap",
               (!isValid || isSubmittingValidation) && "opacity-60 cursor-not-allowed"
             )}
           >
             {isSubmittingValidation ? (
               <>
-                <Loader2 className="w-4 h-4 animate-spin" />
+                <Loader2 className="w-4 h-4 animate-spin shrink-0" />
                 <span>Validating...</span>
               </>
             ) : (
               <>
-                <span>Validate My Idea</span>
-                <Play className="w-4 h-4" />
+                <span>Validate Idea</span>
+                <Play className="w-4 h-4 shrink-0" />
               </>
             )}
           </button>

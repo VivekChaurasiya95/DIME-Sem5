@@ -486,101 +486,101 @@ export default function NotesPage() {
       <div className="max-w-[1520px] mx-auto p-4 sm:p-6 lg:p-8 space-y-7">
         
         {/* 1. TOP HEADER & WORKSPACE METRICS */}
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 pb-2 border-b border-border-default/60">
-          <div>
-            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-primary">
-              <StickyNote className="w-4 h-4" />
-              <span>Workspace Knowledge &amp; Research</span>
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-text-strong tracking-tight mt-1">
-              Research &amp; Workspace Notes
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-border-default/60">
+          <div className="min-w-0">
+            <h1 className="text-2xl sm:text-3xl font-bold text-text-strong tracking-tight">
+              Notes
             </h1>
-            <p className="text-xs sm:text-sm text-text-secondary mt-1 max-w-2xl">
-              Capture market observations, customer interview takeaways, and technical hypotheses linked to your validated product ideas.
+            <p className="text-sm text-text-secondary mt-1 max-w-2xl">
+              Capture research observations, takeaways, and technical notes linked to your ideas.
             </p>
           </div>
 
           {/* Action Button & View Toggles */}
-          <div className="flex flex-wrap items-center gap-3">
-            {/* View Mode Toggle */}
-            <div className="flex items-center p-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-border-default">
-              <button
-                type="button"
-                onClick={() => setViewMode("grid")}
-                className={`p-1.5 rounded-lg text-xs font-semibold flex items-center gap-1 transition-all ${
-                  viewMode === "grid"
-                    ? "bg-white dark:bg-slate-700 text-text-strong shadow-xs"
-                    : "text-text-muted hover:text-text-strong"
-                }`}
-                title="Grid Card View"
-              >
-                <LayoutGrid className="w-4 h-4" />
-                <span className="hidden sm:inline">Grid</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setViewMode("list")}
-                className={`p-1.5 rounded-lg text-xs font-semibold flex items-center gap-1 transition-all ${
-                  viewMode === "list"
-                    ? "bg-white dark:bg-slate-700 text-text-strong shadow-xs"
-                    : "text-text-muted hover:text-text-strong"
-                }`}
-                title="List / Table View"
-              >
-                <List className="w-4 h-4" />
-                <span className="hidden sm:inline">List</span>
-              </button>
+          <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 w-full lg:w-auto shrink-0">
+            <div className="flex items-center gap-2">
+              {/* View Mode Toggle */}
+              <div className="flex items-center p-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-border-default shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setViewMode("grid")}
+                  className={`p-1.5 rounded-lg text-xs font-semibold flex items-center gap-1 transition-all cursor-pointer ${
+                    viewMode === "grid"
+                      ? "bg-white dark:bg-slate-700 text-text-strong shadow-xs"
+                      : "text-text-muted hover:text-text-strong"
+                  }`}
+                  title="Grid Card View"
+                >
+                  <LayoutGrid className="w-4 h-4" />
+                  <span className="hidden sm:inline">Grid</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setViewMode("list")}
+                  className={`p-1.5 rounded-lg text-xs font-semibold flex items-center gap-1 transition-all cursor-pointer ${
+                    viewMode === "list"
+                      ? "bg-white dark:bg-slate-700 text-text-strong shadow-xs"
+                      : "text-text-muted hover:text-text-strong"
+                  }`}
+                  title="List / Table View"
+                >
+                  <List className="w-4 h-4" />
+                  <span className="hidden sm:inline">List</span>
+                </button>
+              </div>
+
+              {/* Date Range Selector */}
+              <Select value={dateRange} onValueChange={(val) => setDateRange(val || "all")}>
+                <SelectTrigger className="h-10 flex-1 sm:flex-none sm:w-[136px] rounded-xl border-border-default bg-surface-white text-xs font-semibold text-text-strong shadow-xs">
+                  <CalendarDays className="mr-1.5 h-3.5 w-3.5 text-text-muted shrink-0" />
+                  <SelectValue placeholder="Date Range">
+                    {dateRange === "7"
+                      ? "Last 7 Days"
+                      : dateRange === "30"
+                      ? "Last 30 Days"
+                      : dateRange === "90"
+                      ? "Last 90 Days"
+                      : "All Time"}
+                  </SelectValue>
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Time</SelectItem>
+                  <SelectItem value="7">Last 7 Days</SelectItem>
+                  <SelectItem value="30">Last 30 Days</SelectItem>
+                  <SelectItem value="90">Last 90 Days</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
 
-            {/* Date Range Selector */}
-            <Select value={dateRange} onValueChange={(val) => setDateRange(val || "all")}>
-              <SelectTrigger className="h-10 w-[140px] rounded-xl border-border-default bg-surface-white text-xs font-semibold text-text-strong shadow-xs">
-                <CalendarDays className="mr-1.5 h-3.5 w-3.5 text-text-muted" />
-                <SelectValue placeholder="Date Range">
-                  {dateRange === "7"
-                    ? "Last 7 Days"
-                    : dateRange === "30"
-                    ? "Last 30 Days"
-                    : dateRange === "90"
-                    ? "Last 90 Days"
-                    : "All Time"}
-                </SelectValue>
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Time</SelectItem>
-                <SelectItem value="7">Last 7 Days</SelectItem>
-                <SelectItem value="30">Last 30 Days</SelectItem>
-                <SelectItem value="90">Last 90 Days</SelectItem>
-              </SelectContent>
-            </Select>
+            <div className="flex items-center gap-2">
+              {/* Sort Selector */}
+              <Select value={sortBy} onValueChange={(val) => setSortBy(val || "updated")}>
+                <SelectTrigger className="h-10 flex-1 sm:flex-none sm:w-[165px] rounded-xl border-border-default bg-surface-white text-xs font-semibold text-text-strong shadow-xs">
+                  <ArrowUpDown className="mr-1.5 h-3.5 w-3.5 text-text-muted shrink-0" />
+                  <SelectValue placeholder="Sort">
+                    {sortBy === "oldest"
+                      ? "Oldest First"
+                      : sortBy === "title"
+                      ? "Title (A–Z)"
+                      : "Recently Updated"}
+                  </SelectValue>
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="updated">Recently Updated</SelectItem>
+                  <SelectItem value="oldest">Oldest First</SelectItem>
+                  <SelectItem value="title">Title (A–Z)</SelectItem>
+                </SelectContent>
+              </Select>
 
-            {/* Sort Selector */}
-            <Select value={sortBy} onValueChange={(val) => setSortBy(val || "updated")}>
-              <SelectTrigger className="h-10 w-[175px] rounded-xl border-border-default bg-surface-white text-xs font-semibold text-text-strong shadow-xs">
-                <ArrowUpDown className="mr-1.5 h-3.5 w-3.5 text-text-muted" />
-                <SelectValue placeholder="Sort">
-                  {sortBy === "oldest"
-                    ? "Oldest First"
-                    : sortBy === "title"
-                    ? "Title (A–Z)"
-                    : "Recently Updated"}
-                </SelectValue>
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="updated">Recently Updated</SelectItem>
-                <SelectItem value="oldest">Oldest First</SelectItem>
-                <SelectItem value="title">Title (A–Z)</SelectItem>
-              </SelectContent>
-            </Select>
-
-            {/* Primary Action Button */}
-            <Button
-              onClick={() => openNewNoteModal()}
-              className="h-10 rounded-xl bg-primary hover:bg-brand-hover text-white px-4 text-xs font-bold shadow-sm transition-all hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
-            >
-              <Plus className="mr-1.5 h-4 w-4" />
-              <span>New Note</span>
-            </Button>
+              {/* Primary Action Button */}
+              <Button
+                onClick={() => openNewNoteModal()}
+                className="h-10 rounded-xl bg-primary hover:bg-brand-hover text-white px-4 text-xs font-semibold shadow-sm transition-all active:scale-[0.98] cursor-pointer whitespace-nowrap shrink-0"
+              >
+                <Plus className="mr-1.5 h-4 w-4" />
+                <span>New Note</span>
+              </Button>
+            </div>
           </div>
         </div>
 

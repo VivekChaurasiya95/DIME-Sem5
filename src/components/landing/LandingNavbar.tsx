@@ -42,14 +42,9 @@ export function LandingNavbar({ isAuthenticated = false, userName }: LandingNavb
         {/* Brand */}
         <Link href="/" className="flex items-center gap-2.5 group shrink-0">
           <DimeLogo size="md" />
-          <div className="flex flex-col leading-none">
-            <span className="font-display font-bold text-lg tracking-tight text-[#211D19] dark:text-[#F4F0E9]">
-              DIME
-            </span>
-            <span className="text-[10px] font-medium tracking-wide uppercase text-[#877F76] dark:text-[#9A9085]">
-              Product Intelligence
-            </span>
-          </div>
+          <span className="font-display font-bold text-lg tracking-tight text-[#211D19] dark:text-[#F4F0E9] leading-none">
+            DIME
+          </span>
         </Link>
 
         {/* Desktop Nav */}

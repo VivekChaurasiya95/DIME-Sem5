@@ -41,39 +41,38 @@ export function WhatWeAnalyzePanel() {
   ];
 
   return (
-    <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-[0_2px_12px_rgba(0,0,0,0.02)]">
+    <div className="bg-surface-white dark:bg-slate-900 rounded-2xl border border-border-default dark:border-slate-800 overflow-hidden shadow-xs">
       {/* Header */}
-      <div className="p-6 pb-5">
-        <div className="flex items-center gap-2.5 mb-2">
-          <Brain className="w-5 h-5 text-dime-orange" />
-          <h3 className="text-[17px] font-bold text-slate-900 dark:text-white tracking-tight">
+      <div className="p-5 pb-3">
+        <div className="flex items-center gap-2 mb-1.5">
+          <Brain className="w-4 h-4 text-dime-orange shrink-0" />
+          <h3 className="text-[15px] font-bold text-text-strong tracking-tight">
             What We Analyze
           </h3>
         </div>
-        <div className="w-12 h-0.5 bg-slate-100 dark:bg-slate-800 my-4" />
-        <p className="text-[12px] font-medium text-slate-500 dark:text-slate-400 leading-relaxed pr-4">
-          DIME multi-agent engine extracts validated findings across 4 core vectors:
+        <p className="text-[12px] text-text-secondary leading-relaxed">
+          Multi-agent analysis across 4 core dimensions:
         </p>
       </div>
       
       {/* Cards List */}
-      <div className="px-5 pb-2 space-y-3">
+      <div className="px-4 pb-3 space-y-2.5">
         {vectors.map((vec, i) => (
-          <div key={i} className="p-4 rounded-2xl border border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-[0_1px_3px_rgba(0,0,0,0.02)] hover:shadow-md hover:border-slate-200 dark:hover:border-slate-700 transition-all duration-200">
-            <div className="flex items-start gap-4">
-              <div className={cn("w-10 h-10 shrink-0 rounded-xl flex items-center justify-center border", vec.iconColor)}>
-                <vec.icon className="w-[18px] h-[18px]" strokeWidth={2.5} />
+          <div key={i} className="p-3.5 rounded-xl border border-slate-100 dark:border-slate-800 bg-canvas-bg/40 dark:bg-slate-900 transition-colors">
+            <div className="flex items-start gap-3">
+              <div className={cn("w-9 h-9 shrink-0 rounded-lg flex items-center justify-center border", vec.iconColor)}>
+                <vec.icon className="w-4 h-4" strokeWidth={2.25} />
               </div>
-              <div className="flex-1 min-w-0 pt-0.5">
-                <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
-                  <h4 className="text-[14px] font-bold text-slate-900 dark:text-white leading-tight">
+              <div className="flex-1 min-w-0">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mb-1">
+                  <h4 className="text-[13px] font-bold text-text-strong leading-tight">
                     {vec.title}
                   </h4>
-                  <span className={cn("text-[10px] font-bold px-2.5 py-1 rounded-full whitespace-nowrap", vec.badgeColor)}>
+                  <span className={cn("text-[10px] font-semibold px-2 py-0.5 rounded-full whitespace-nowrap", vec.badgeColor)}>
                     {vec.badge}
                   </span>
                 </div>
-                <p className="text-[12px] font-medium text-slate-500 dark:text-slate-400 leading-relaxed mt-2.5">
+                <p className="text-[12px] text-text-secondary leading-relaxed">
                   {vec.desc}
                 </p>
               </div>
@@ -83,15 +82,15 @@ export function WhatWeAnalyzePanel() {
       </div>
 
       {/* Guarantee Footer */}
-      <div className="p-5 pt-3">
-        <div className="p-4 bg-[#F8FAFC] dark:bg-slate-800/50 rounded-2xl border border-slate-100 dark:border-slate-800 flex items-start gap-3">
-          <ShieldCheck className="w-[18px] h-[18px] text-slate-400 dark:text-slate-500 shrink-0 mt-0.5" strokeWidth={2.5} />
-          <div>
-            <h4 className="text-[13px] font-bold text-slate-700 dark:text-slate-200 mb-1">
-              Zero Hallucination Guarantee
+      <div className="p-4 pt-1">
+        <div className="p-3.5 bg-canvas-bg/70 dark:bg-slate-800/50 rounded-xl border border-border-default/60 flex items-start gap-2.5">
+          <ShieldCheck className="w-4 h-4 text-text-muted shrink-0 mt-0.5" strokeWidth={2.25} />
+          <div className="min-w-0">
+            <h4 className="text-[12px] font-bold text-text-strong mb-0.5">
+              Citation-Grounded Output
             </h4>
-            <p className="text-[12px] font-medium text-slate-500 dark:text-slate-400 leading-relaxed">
-              All scores and recommendations are grounded in retrieved source citations with confidence metrics.
+            <p className="text-[11px] text-text-secondary leading-relaxed">
+              Every score and insight links back to retrieved sources.
             </p>
           </div>
         </div>

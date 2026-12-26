@@ -143,7 +143,7 @@ export function MultiModeIdeaValidation() {
       />
 
       {/* Main Grid: Selected Mode Form on Left, WhatWeAnalyze on Right */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 pb-24">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 pb-12 sm:pb-16">
         {/* Left Interactive Mode Interface */}
         <div className="lg:col-span-8">
           {selectedMode === "describe" && (
