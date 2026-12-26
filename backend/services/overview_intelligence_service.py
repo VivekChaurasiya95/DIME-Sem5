@@ -515,23 +515,23 @@ class OverviewIntelligenceService:
 
         # ── 1. Novelty (Scale: 0 - 1.00) ──────────────────────────────────────
         # Novelty = 1.0 - (max_similarity to prior art)
-        # Evaluated against semantic similarity of retrieved documents and competitor landscape
         raw_nov = scores_by_name.get("Novelty")
-        max_sim = 0.55
+        novelty_score: float | None = None
         if raw_nov and raw_nov.inputs:
             try:
                 inp = json.loads(raw_nov.inputs) if isinstance(raw_nov.inputs, str) else raw_nov.inputs
-                max_sim = float(inp.get("max_similarity", 0.55))
+                if inp.get("max_similarity") is not None:
+                    max_sim = float(inp["max_similarity"])
+                    calibrated_novelty = max(0.0, min(1.0, 1.0 - ((max_sim - 0.20) * 1.15)))
+                    novelty_score = round(calibrated_novelty, 2)
             except Exception:
-                max_sim = 0.55
-
-        # Calibrated formula mapping cosine similarity to distinctive novelty:
-        # Cosine sim ~0.66 in embedding space represents domain background rather than duplicate product
-        calibrated_novelty = max(0.12, min(0.96, 1.0 - ((max_sim - 0.20) * 1.15)))
-        novelty_score = round(calibrated_novelty, 2)
+                pass
+        if novelty_score is None and raw_nov and raw_nov.score is not None:
+            raw_val = float(raw_nov.score)
+            novelty_score = round(raw_val / 100.0 if raw_val > 1.0 else raw_val, 2)
 
         # Novelty Confidence: Derived from documents screened and corpus depth
-        nov_conf = min(92, max(42, int(45 + total_ev * 3.5)))
+        nov_conf = min(92, max(42, int(45 + total_ev * 3.5))) if total_ev > 0 else 0
         nov_conf_label = "High" if nov_conf >= 80 else "Moderate" if nov_conf >= 60 else "Preliminary"
 
         # ── 2. Market Demand (Scale: 0 - 100) ─────────────────────────────────
@@ -539,75 +539,84 @@ class OverviewIntelligenceService:
         pain_findings = [f for f in findings if f.category in ("research", "market", "synthesis")]
         supported_pain = [f for f in pain_findings if f.confidence >= 0.8]
 
-        base_pain = raw_pain.score if raw_pain and raw_pain.score is not None else 65.0
-        # Calibrate: avoid low single-digit default scores when user problem is urgent
-        demand_score = min(100.0, max(25.0, round(base_pain * 1.35 if base_pain < 40 else base_pain, 1)))
+        demand_score: float | None = None
+        if raw_pain and raw_pain.score is not None:
+            base_pain = float(raw_pain.score)
+            demand_score = min(100.0, max(0.0, round(base_pain * 1.35 if base_pain < 40 else base_pain, 1)))
 
         # Demand Confidence: Based on verified research findings and evidence volume
-        demand_conf = min(88, max(38, int(42 + len(supported_pain) * 7 + research_ev * 3)))
-        demand_conf_label = "High" if demand_conf >= 75 else "Moderate" if demand_conf >= 55 else "Low"
+        demand_conf = min(88, max(38, int(42 + len(supported_pain) * 7 + research_ev * 3))) if demand_score is not None else 0
+        demand_conf_label = "High" if demand_conf >= 75 else "Moderate" if demand_conf >= 55 else "Preliminary"
 
         # ── 3. Competition / Market Overlap (Scale: 0 - 100%) ──────────────────
-        # Defined as weighted feature overlap with relevant competing solutions
+        raw_sat = scores_by_name.get("Market Saturation") or scores_by_name.get("Saturation")
         valid_overlaps = [c["overlap"] for c in competitors if c.get("overlap") is not None]
+        market_overlap: int | None = None
         if valid_overlaps:
             top_overlap = max(valid_overlaps)
             avg_overlap = sum(valid_overlaps) / len(valid_overlaps)
             market_overlap = round(top_overlap * 0.6 + avg_overlap * 0.4)
-            # Honest confidence: If 0 external evidence was retrieved, cap confidence at preliminary (<55%)
             if total_ev == 0:
                 comp_conf = 45
             else:
                 comp_conf = min(88, max(45, int(48 + len(competitors) * 6 + total_ev * 2.0)))
+        elif raw_sat and raw_sat.score is not None:
+            market_overlap = round(max(0.0, min(100.0, float(raw_sat.score))))
+            comp_conf = min(88, max(45, int(48 + total_ev * 2.0))) if total_ev > 0 else 45
         else:
-            market_overlap = 12
-            comp_conf = 35  # Low confidence when no competitor evidence found
+            comp_conf = 0
 
         comp_conf_label = "Very High" if comp_conf >= 88 else "High" if comp_conf >= 78 else "Moderate" if comp_conf >= 60 else "Preliminary"
 
         # ── 4. Tech Feasibility (Scale: 0 - 100) ───────────────────────────────
         raw_feas = scores_by_name.get("Feasibility")
-        base_feas = raw_feas.score if raw_feas and raw_feas.score is not None else 70.0
-        feas_score = round(max(10.0, min(95.0, base_feas)), 1)
-        feas_explanation = raw_feas.explanation if raw_feas and raw_feas.explanation else f"Technical feasibility index ({feas_score}/100) confirmed by architectural evaluation, {github_ev} open source repositories, and {research_ev} academic papers."
+        feas_score: float | None = None
+        if raw_feas and raw_feas.score is not None:
+            feas_score = round(max(0.0, min(100.0, float(raw_feas.score))), 1)
+            feas_explanation = raw_feas.explanation or (
+                f"Technical feasibility index ({feas_score}/100) confirmed by architectural evaluation, "
+                f"{github_ev} open source repositories, and {research_ev} academic papers."
+            )
+        else:
+            feas_explanation = "Insufficient technical evidence to compute feasibility score."
 
-        # Feasibility Confidence: Grounded in GitHub implementations and technical papers
-        feas_conf = min(90, max(45, int(52 + github_ev * 4 + research_ev * 2)))
+        feas_conf = min(90, max(45, int(52 + github_ev * 4 + research_ev * 2))) if feas_score is not None else 0
         feas_conf_label = "High" if feas_conf >= 78 else "Moderate" if feas_conf >= 60 else "Preliminary"
 
         # ── 5. Risk Index (Scale: 0 - 100, Higher = Greater Risk) ─────────────
         raw_risk = scores_by_name.get("Risk Indicator") or scores_by_name.get("Risk")
+        risk_score: float | None = None
         if raw_risk and raw_risk.score is not None:
-            risk_score = round(max(5.0, min(95.0, raw_risk.score)), 1)
-        else:
-            # DIME Formula: (Market Overlap * 0.3) + ((100 - Feasibility) * 0.4) + ((100 - Novelty*100) * 0.3)
-            risk_calc = (market_overlap * 0.3) + ((100.0 - feas_score) * 0.4) + ((100.0 - novelty_score * 100) * 0.3)
-            risk_score = round(max(10.0, min(90.0, risk_calc)), 1)
+            risk_score = round(max(0.0, min(100.0, float(raw_risk.score))), 1)
+        elif market_overlap is not None and feas_score is not None and novelty_score is not None:
+            risk_calc = (market_overlap * 0.3) + ((100.0 - feas_score) * 0.4) + ((100.0 - novelty_score * 100.0) * 0.3)
+            risk_score = round(max(0.0, min(100.0, risk_calc)), 1)
 
-        # Risk Confidence: Harmonic aggregation of contributing metric confidences (normalized to float 0.0-1.0)
-        risk_conf_raw = round(comp_conf * 0.3 + feas_conf * 0.4 + nov_conf * 0.3)
+        risk_conf_raw = round(comp_conf * 0.3 + feas_conf * 0.4 + nov_conf * 0.3) if risk_score is not None else 0
         risk_conf = round(risk_conf_raw / 100.0, 2)
         risk_conf_label = "High" if risk_conf_raw >= 78 else "Moderate" if risk_conf_raw >= 60 else "Preliminary"
 
         # ── 6. Opportunity (Scale: 0 - 100) ──────────────────────────────────
         raw_opp = scores_by_name.get("Opportunity")
+        opp_score: float | None = None
         if raw_opp and raw_opp.score is not None:
             opp_score = round(max(0.0, min(100.0, float(raw_opp.score))), 1)
             opp_explanation = raw_opp.explanation or (
-                f"Composite opportunity index ({opp_score}/100) weighted 60% Novelty "
-                f"({int(round(novelty_score * 100))}) and 40% Market Pain ({demand_score})."
+                f"Composite opportunity index ({opp_score}/100) weighted 60% Novelty and 40% Market Pain."
             )
-        else:
+        elif novelty_score is not None and demand_score is not None:
             opp_score = round(
                 max(0.0, min(100.0, 0.60 * (novelty_score * 100.0) + 0.40 * demand_score)),
                 1,
             )
             opp_explanation = (
                 f"Composite opportunity index ({opp_score}/100) derived from 60% Novelty "
-                f"({int(round(novelty_score * 100))}) and 40% Market Pain ({demand_score})."
+                f"({round(novelty_score * 100)}) and 40% Market Pain ({demand_score})."
             )
+        else:
+            opp_explanation = "Insufficient Novelty and Market Pain data to compute Opportunity score."
 
-        opp_conf_raw = round(nov_conf * 0.6 + demand_conf * 0.4)
+        opp_conf_raw = round(nov_conf * 0.6 + demand_conf * 0.4) if opp_score is not None else 0
         opp_conf = round(opp_conf_raw / 100.0, 2)
         opp_conf_label = "High" if opp_conf_raw >= 78 else "Moderate" if opp_conf_raw >= 60 else "Preliminary"
 
@@ -615,50 +624,66 @@ class OverviewIntelligenceService:
         return {
             "Novelty": {
                 "score": novelty_score,
-                "status": "AVAILABLE",
-                "explanation": f"Calibrated differentiation index ({novelty_score}/1.00) based on {total_ev} screened sources and prior art distance.",
+                "status": "AVAILABLE" if novelty_score is not None else "INSUFFICIENT_EVIDENCE",
+                "explanation": (
+                    f"Calibrated differentiation index ({novelty_score}/1.00) based on {total_ev} screened sources and prior art distance."
+                    if novelty_score is not None
+                    else "Insufficient retrieved evidence to compute Novelty score."
+                ),
                 "confidence": round(nov_conf / 100.0, 2),
                 "confidence_label": nov_conf_label,
-                "index_ratio": int(round(novelty_score * 100)),
+                "index_ratio": round(novelty_score * 100) if novelty_score is not None else None,
             },
             "Market Pain": {
                 "score": demand_score,
-                "status": "AVAILABLE",
-                "explanation": f"Grounded demand score ({demand_score}/100) derived from {len(supported_pain)} verified problem signals and customer friction.",
+                "status": "AVAILABLE" if demand_score is not None else "INSUFFICIENT_EVIDENCE",
+                "explanation": (
+                    f"Grounded demand score ({demand_score}/100) derived from {len(supported_pain)} verified problem signals and customer friction."
+                    if demand_score is not None
+                    else "Insufficient verified research signals to compute Market Pain score."
+                ),
                 "confidence": round(demand_conf / 100.0, 2),
                 "confidence_label": demand_conf_label,
-                "signal_density": int(round(demand_score)),
+                "signal_density": round(demand_score) if demand_score is not None else None,
             },
             "Market Saturation": {
                 "score": market_overlap,
-                "status": "AVAILABLE",
-                "explanation": f"Weighted feature overlap ({market_overlap}%) computed across {len(competitors)} direct and indirect competing alternatives.",
+                "status": "AVAILABLE" if market_overlap is not None else "INSUFFICIENT_EVIDENCE",
+                "explanation": (
+                    f"Weighted feature overlap ({market_overlap}%) computed across {len(competitors)} direct and indirect competing alternatives."
+                    if market_overlap is not None
+                    else "Insufficient competitor evidence to compute Market Saturation score."
+                ),
                 "confidence": round(comp_conf / 100.0, 2),
                 "confidence_label": comp_conf_label,
                 "overlap": market_overlap,
             },
             "Feasibility": {
                 "score": feas_score,
-                "status": "AVAILABLE",
+                "status": "AVAILABLE" if feas_score is not None else "INSUFFICIENT_EVIDENCE",
                 "explanation": feas_explanation,
                 "confidence": round(feas_conf / 100.0, 2),
                 "confidence_label": feas_conf_label,
-                "implementation_ease": int(round(feas_score)),
+                "implementation_ease": round(feas_score) if feas_score is not None else None,
             },
             "Opportunity": {
                 "score": opp_score,
-                "status": "AVAILABLE",
+                "status": "AVAILABLE" if opp_score is not None else "INSUFFICIENT_EVIDENCE",
                 "explanation": opp_explanation,
                 "confidence": opp_conf,
                 "confidence_label": opp_conf_label,
             },
             "Risk Indicator": {
                 "score": risk_score,
-                "status": "AVAILABLE",
-                "explanation": f"Composite downside risk ({risk_score}/100) balancing market overlap ({market_overlap}%), feasibility margin ({feas_score}), and novelty.",
+                "status": "AVAILABLE" if risk_score is not None else "INSUFFICIENT_EVIDENCE",
+                "explanation": (
+                    f"Composite downside risk ({risk_score}/100) balancing market overlap ({market_overlap}%), feasibility margin ({feas_score}), and novelty."
+                    if risk_score is not None
+                    else "Insufficient component scores to compute Risk Indicator."
+                ),
                 "confidence": risk_conf,
                 "confidence_label": risk_conf_label,
-                "vulnerability_score": int(round(risk_score)),
+                "vulnerability_score": round(risk_score) if risk_score is not None else None,
             },
         }
 
