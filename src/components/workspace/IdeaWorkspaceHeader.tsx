@@ -14,7 +14,9 @@ import {
   FileText,
   History,
   ExternalLink,
-  Calendar
+  Calendar,
+  ChevronDown,
+  FileDown
 } from "lucide-react";
 
 interface IdeaWorkspaceHeaderProps {
@@ -45,6 +47,7 @@ export function IdeaWorkspaceHeader({
   onViewHistory,
 }: IdeaWorkspaceHeaderProps) {
   const [showMoreMenu, setShowMoreMenu] = useState(false);
+  const [showExportMenu, setShowExportMenu] = useState(false);
 
   const formattedDate = updatedAt
     ? new Date(updatedAt).toLocaleDateString("en-US", {
@@ -137,22 +140,56 @@ export function IdeaWorkspaceHeader({
             <span>{isRefreshing ? "Starting..." : "Refresh Analysis"}</span>
           </button>
 
-          {/* Export Report CTA */}
-          <button
-            type="button"
-            onClick={onExportReport}
-            className="h-9 px-4 rounded-lg bg-primary hover:bg-brand-hover text-white text-xs font-semibold flex items-center gap-2 transition-colors shadow-sm"
-          >
-            <Download className="w-3.5 h-3.5" />
-            <span>Export Report</span>
-          </button>
+          {/* Export Report Dropdown (PDF + JSON) */}
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => {
+                setShowExportMenu(!showExportMenu);
+                setShowMoreMenu(false);
+              }}
+              className="h-9 px-4 rounded-lg bg-primary hover:bg-brand-hover text-white text-xs font-semibold flex items-center gap-2 transition-colors shadow-sm cursor-pointer whitespace-nowrap"
+            >
+              <Download className="w-3.5 h-3.5" />
+              <span>Export Report</span>
+              <ChevronDown className="w-3.5 h-3.5 opacity-80" />
+            </button>
+
+            {showExportMenu && (
+              <div
+                className="absolute right-0 top-11 w-52 bg-surface-white rounded-xl border border-border-default shadow-lg py-1.5 z-30 text-xs font-medium text-text-strong"
+                onClick={() => setShowExportMenu(false)}
+              >
+                <a
+                  href={`/api/export/pdf?ideaId=${ideaId}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full px-3.5 py-2 text-left hover:bg-canvas-bg flex items-center gap-2 text-text-strong"
+                >
+                  <FileDown className="w-3.5 h-3.5 text-primary" />
+                  <span>Download PDF Report</span>
+                </a>
+                <button
+                  type="button"
+                  onClick={onExportReport}
+                  className="w-full px-3.5 py-2 text-left hover:bg-canvas-bg flex items-center gap-2 text-text-strong cursor-pointer"
+                >
+                  <FileText className="w-3.5 h-3.5 text-text-secondary" />
+                  <span>Download JSON Report</span>
+                </button>
+              </div>
+            )}
+          </div>
 
           {/* More Actions Dropdown */}
           <div className="relative">
             <button
               type="button"
-              onClick={() => setShowMoreMenu(!showMoreMenu)}
-              className="h-9 w-9 rounded-lg border border-border-default bg-surface-white hover:bg-canvas-bg text-text-secondary hover:text-text-strong flex items-center justify-center transition-colors shadow-sm"
+              onClick={() => {
+                setShowMoreMenu(!showMoreMenu);
+                setShowExportMenu(false);
+              }}
+              className="h-9 w-9 rounded-lg border border-border-default bg-surface-white hover:bg-canvas-bg text-text-secondary hover:text-text-strong flex items-center justify-center transition-colors shadow-sm cursor-pointer"
               aria-label="More options"
             >
               <MoreHorizontal className="w-4 h-4" />
@@ -167,16 +204,25 @@ export function IdeaWorkspaceHeader({
                   <button
                     type="button"
                     onClick={onViewHistory}
-                    className="w-full px-3.5 py-2 text-left hover:bg-canvas-bg flex items-center gap-2 text-text-strong"
+                    className="w-full px-3.5 py-2 text-left hover:bg-canvas-bg flex items-center gap-2 text-text-strong cursor-pointer"
                   >
                     <History className="w-3.5 h-3.5 text-text-secondary" />
                     <span>View Analysis History</span>
                   </button>
                 )}
+                <a
+                  href={`/api/export/pdf?ideaId=${ideaId}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full px-3.5 py-2 text-left hover:bg-canvas-bg flex items-center gap-2 text-text-strong"
+                >
+                  <FileDown className="w-3.5 h-3.5 text-primary" />
+                  <span>Download PDF Report</span>
+                </a>
                 <button
                   type="button"
                   onClick={onExportReport}
-                  className="w-full px-3.5 py-2 text-left hover:bg-canvas-bg flex items-center gap-2 text-text-strong"
+                  className="w-full px-3.5 py-2 text-left hover:bg-canvas-bg flex items-center gap-2 text-text-strong cursor-pointer"
                 >
                   <FileText className="w-3.5 h-3.5 text-text-secondary" />
                   <span>Download JSON Report</span>

@@ -589,6 +589,28 @@ class OverviewIntelligenceService:
         risk_conf = round(risk_conf_raw / 100.0, 2)
         risk_conf_label = "High" if risk_conf_raw >= 78 else "Moderate" if risk_conf_raw >= 60 else "Preliminary"
 
+        # ── 6. Opportunity (Scale: 0 - 100) ──────────────────────────────────
+        raw_opp = scores_by_name.get("Opportunity")
+        if raw_opp and raw_opp.score is not None:
+            opp_score = round(max(0.0, min(100.0, float(raw_opp.score))), 1)
+            opp_explanation = raw_opp.explanation or (
+                f"Composite opportunity index ({opp_score}/100) weighted 60% Novelty "
+                f"({int(round(novelty_score * 100))}) and 40% Market Pain ({demand_score})."
+            )
+        else:
+            opp_score = round(
+                max(0.0, min(100.0, 0.60 * (novelty_score * 100.0) + 0.40 * demand_score)),
+                1,
+            )
+            opp_explanation = (
+                f"Composite opportunity index ({opp_score}/100) derived from 60% Novelty "
+                f"({int(round(novelty_score * 100))}) and 40% Market Pain ({demand_score})."
+            )
+
+        opp_conf_raw = round(nov_conf * 0.6 + demand_conf * 0.4)
+        opp_conf = round(opp_conf_raw / 100.0, 2)
+        opp_conf_label = "High" if opp_conf_raw >= 78 else "Moderate" if opp_conf_raw >= 60 else "Preliminary"
+
         # Return structured score objects with metric-specific confidence (canonical 0.0-1.0 range) and explanations
         return {
             "Novelty": {
@@ -622,6 +644,13 @@ class OverviewIntelligenceService:
                 "confidence": round(feas_conf / 100.0, 2),
                 "confidence_label": feas_conf_label,
                 "implementation_ease": int(round(feas_score)),
+            },
+            "Opportunity": {
+                "score": opp_score,
+                "status": "AVAILABLE",
+                "explanation": opp_explanation,
+                "confidence": opp_conf,
+                "confidence_label": opp_conf_label,
             },
             "Risk Indicator": {
                 "score": risk_score,
