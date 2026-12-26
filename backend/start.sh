@@ -9,9 +9,11 @@ else
     echo "NOTICE: DATABASE_URL is not set or points to localhost. Database migrations skipped until a cloud database is configured in Render Environment."
 fi
 
-# Start background Celery worker only if a valid remote Redis URL is provided
-# Use --pool=solo --concurrency=1 to stay safely within Render Free Tier 512 MB RAM
-if [ -n "$REDIS_URL" ] && [[ "$REDIS_URL" != *"localhost"* ]] && [[ "$REDIS_URL" != *"127.0.0.1"* ]]; then
+# On Render Free Tier (512 MB RAM), FastAPI executes analyses in-process to avoid
+# a second Python OS process OOM-killing the container. Elsewhere, start Celery.
+if [ "${RENDER:-false}" = "true" ]; then
+    echo "Render runtime detected: running analysis pipeline in-process inside FastAPI to stay within 512 MB RAM."
+elif [ -n "$REDIS_URL" ] && [[ "$REDIS_URL" != *"localhost"* ]] && [[ "$REDIS_URL" != *"127.0.0.1"* ]]; then
     echo "Starting Celery worker in background connecting to remote Redis..."
     celery -A backend.worker.celery_app worker --loglevel=info --pool=solo --concurrency=1 &
 else

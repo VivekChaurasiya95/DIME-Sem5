@@ -8,8 +8,14 @@ from __future__ import annotations
 
 import asyncio
 import json
+import logging
+import os
 from collections.abc import AsyncGenerator
+from datetime import datetime, timezone
 from typing import Any
+from uuid import UUID
+
+logger = logging.getLogger(__name__)
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import StreamingResponse
@@ -86,6 +92,31 @@ async def list_analyses(
     return {"analyses": items, "total": len(items)}
 
 
+def _use_in_process_pipeline() -> bool:
+    return (
+        os.getenv("RENDER", "").lower() == "true"
+        or os.getenv("IN_PROCESS_PIPELINE", "").lower() in ("1", "true", "yes")
+    )
+
+
+def _dispatch_analysis_pipeline(analysis_id: str) -> None:
+    """Run pipeline in-process on memory-constrained Render, else enqueue Celery."""
+    from backend.worker.tasks import _active_in_process_tasks, _run_analysis_pipeline_async
+
+    if _use_in_process_pipeline():
+        if analysis_id not in _active_in_process_tasks:
+            logger.info(f"Dispatching analysis {analysis_id} in-process (Render low-memory mode)")
+            asyncio.create_task(_run_analysis_pipeline_async(UUID(analysis_id), dispose_engine=False))
+        return
+
+    try:
+        run_analysis_pipeline.delay(analysis_id)
+    except Exception as exc:
+        logger.error(f"Failed to enqueue Celery task for analysis {analysis_id}: {exc}; running in-process fallback.")
+        if analysis_id not in _active_in_process_tasks:
+            asyncio.create_task(_run_analysis_pipeline_async(UUID(analysis_id), dispose_engine=False))
+
+
 @router.post("")
 async def create_analysis(
     payload: dict[str, Any],
@@ -134,16 +165,8 @@ async def create_analysis(
     await db.commit()
     await db.refresh(analysis)
     
-    # Queue the celery task; fall back to in-process async execution if broker is unavailable
-    try:
-        run_analysis_pipeline.delay(analysis.id)
-    except Exception as exc:
-        logger.error(f"Failed to enqueue Celery task for analysis {analysis.id}: {exc}; running in-process fallback.")
-        import asyncio
-        from uuid import UUID
-        from backend.worker.tasks import _run_analysis_pipeline_async
-
-        asyncio.create_task(_run_analysis_pipeline_async(UUID(analysis.id)))
+    # Dispatch pipeline (in-process on Render 512MB, Celery elsewhere)
+    _dispatch_analysis_pipeline(analysis.id)
     
     return {
         "id": analysis.id,
@@ -172,6 +195,20 @@ async def get_analysis(
     analysis = await _resolve_analysis(db, analysis_id)
     if not analysis:
         raise HTTPException(status_code=404, detail="Analysis not found")
+
+    # Self-heal: if an analysis is stuck in PENDING with no worker having started it,
+    # resume execution automatically when polled in in-process mode.
+    if (
+        _use_in_process_pipeline()
+        and analysis.status == AnalysisStatus.PENDING
+        and analysis.started_at is None
+        and analysis.created_at is not None
+    ):
+        created = analysis.created_at
+        if created.tzinfo is None:
+            created = created.replace(tzinfo=timezone.utc)
+        if (datetime.now(timezone.utc) - created).total_seconds() > 8:
+            _dispatch_analysis_pipeline(analysis.id)
         
     return {
         "id": analysis.id,
