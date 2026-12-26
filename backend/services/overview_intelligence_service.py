@@ -545,7 +545,7 @@ class OverviewIntelligenceService:
             demand_score = min(100.0, max(0.0, round(base_pain * 1.35 if base_pain < 40 else base_pain, 1)))
 
         # Demand Confidence: Based on verified research findings and evidence volume
-        demand_conf = min(88, max(38, int(42 + len(supported_pain) * 7 + research_ev * 3))) if demand_score is not None else 0
+        demand_conf = min(88, max(38, 42 + len(supported_pain) * 7 + research_ev * 3)) if demand_score is not None else 0
         demand_conf_label = "High" if demand_conf >= 75 else "Moderate" if demand_conf >= 55 else "Preliminary"
 
         # ── 3. Competition / Market Overlap (Scale: 0 - 100%) ──────────────────
@@ -580,7 +580,7 @@ class OverviewIntelligenceService:
         else:
             feas_explanation = "Insufficient technical evidence to compute feasibility score."
 
-        feas_conf = min(90, max(45, int(52 + github_ev * 4 + research_ev * 2))) if feas_score is not None else 0
+        feas_conf = min(90, max(45, 52 + github_ev * 4 + research_ev * 2)) if feas_score is not None else 0
         feas_conf_label = "High" if feas_conf >= 78 else "Moderate" if feas_conf >= 60 else "Preliminary"
 
         # ── 5. Risk Index (Scale: 0 - 100, Higher = Greater Risk) ─────────────
