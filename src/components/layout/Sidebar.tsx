@@ -33,20 +33,41 @@ export function Sidebar({
 }) {
   const pathname = usePathname();
   const { data: session } = useSession();
-  const [ideaCount, setIdeaCount] = useState<number>(12);
+  const [ideaCount, setIdeaCount] = useState<number | null>(null);
 
   useEffect(() => {
-    fetch("/api/ideas")
-      .then((r) => (r.ok ? r.json() : null))
-      .then((data) => {
-        if (Array.isArray(data)) {
-          setIdeaCount(data.length);
-        } else if (data?.ideas && Array.isArray(data.ideas)) {
-          setIdeaCount(data.ideas.length);
-        }
-      })
-      .catch(() => {});
-  }, []);
+    let active = true;
+    const refreshIdeaCount = () => {
+      fetch("/api/ideas", { cache: "no-store" })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data) => {
+          if (!active) return;
+          if (Array.isArray(data)) {
+            setIdeaCount(data.length);
+          } else if (data?.ideas && Array.isArray(data.ideas)) {
+            setIdeaCount(data.ideas.length);
+          }
+        })
+        .catch(() => {});
+    };
+
+    refreshIdeaCount();
+
+    const handleIdeasUpdated = (event: Event) => {
+      const custom = event as CustomEvent<{ count?: number }>;
+      if (typeof custom?.detail?.count === "number") {
+        setIdeaCount(custom.detail.count);
+      } else {
+        refreshIdeaCount();
+      }
+    };
+
+    window.addEventListener("dime:ideas-updated", handleIdeasUpdated);
+    return () => {
+      active = false;
+      window.removeEventListener("dime:ideas-updated", handleIdeasUpdated);
+    };
+  }, [pathname]);
 
   const isMainActive = (href: string) => {
     if (href === "/dashboard") {
@@ -108,7 +129,7 @@ export function Sidebar({
       label: "My Ideas",
       iconType: "ideas",
       href: "/ideas",
-      badge: ideaCount,
+      badge: ideaCount !== null ? ideaCount : undefined,
     },
   ];
 

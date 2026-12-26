@@ -122,6 +122,7 @@ export function MultiModeIdeaValidation() {
       });
 
       if (res.ok) {
+        window.dispatchEvent(new CustomEvent("dime:ideas-updated"));
         alert("Draft saved successfully to My Ideas!");
       } else {
         alert("Failed to save draft.");

@@ -66,6 +66,7 @@ export default function MyIdeasPage() {
       .then((data) => {
         const list = Array.isArray(data) ? data : data?.ideas || [];
         setIdeas(list);
+        window.dispatchEvent(new CustomEvent("dime:ideas-updated", { detail: { count: list.length } }));
       })
       .catch((e) => console.error("Error fetching ideas:", e))
       .finally(() => setLoading(false));
@@ -156,7 +157,11 @@ export default function MyIdeasPage() {
         const msg = await res.text();
         throw new Error(msg || "Failed to delete workspace");
       }
-      setIdeas((prev) => prev.filter((item) => item.id !== deletingIdea.id));
+      setIdeas((prev) => {
+        const next = prev.filter((item) => item.id !== deletingIdea.id);
+        window.dispatchEvent(new CustomEvent("dime:ideas-updated", { detail: { count: next.length } }));
+        return next;
+      });
       setDeletingIdea(null);
     } catch (err: unknown) {
       setActionError(err instanceof Error ? err.message : "Failed to delete workspace");
@@ -185,7 +190,11 @@ export default function MyIdeasPage() {
         throw new Error(msg || "Failed to duplicate workspace");
       }
       const created = await res.json();
-      setIdeas((prev) => [created, ...prev]);
+      setIdeas((prev) => {
+        const next = [created, ...prev];
+        window.dispatchEvent(new CustomEvent("dime:ideas-updated", { detail: { count: next.length } }));
+        return next;
+      });
     } catch (err: unknown) {
       setActionError(err instanceof Error ? err.message : "Failed to duplicate workspace");
     } finally {
