@@ -22,10 +22,6 @@ export function PublicFooter() {
               Data-Driven Idea Exploration &amp; Market Analysis Platform. Validate product concepts with autonomous multi-agent research and citation-grounded scoring.
             </p>
             <div className="flex flex-wrap items-center gap-3 pt-1">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F0FDF4] dark:bg-[#1D342A] border border-green-200/80 dark:border-emerald-800/40 text-[11px] font-semibold text-[#159B72] dark:text-[#55C99A]">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#159B72] dark:bg-[#55C99A] animate-pulse" />
-                All systems operational
-              </span>
               <a
                 href="https://github.com/VivekChaurasiya95/DIME-Sem5"
                 target="_blank"
@@ -94,7 +90,7 @@ export function PublicFooter() {
                 </Link>
               </li>
               <li>
-                <Link href="/#faq" className="hover:text-[#EA580C] transition-colors">
+                <Link href="/faq" className="hover:text-[#EA580C] transition-colors">
                   FAQ
                 </Link>
               </li>
@@ -133,17 +129,18 @@ export function PublicFooter() {
 
         {/* Bottom Bar */}
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#877F76] dark:text-[#9A9085]">
-          <p>© {new Date().getFullYear()} DIME — Data-Driven Idea Exploration &amp; Market Analysis Platform.</p>
-          <p className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
-            <span>Built with</span>
-            <span className="font-semibold text-[#625B54] dark:text-[#C1B8AD]">Next.js</span>
-            <span>·</span>
-            <span className="font-semibold text-[#625B54] dark:text-[#C1B8AD]">FastAPI</span>
-            <span>·</span>
-            <span className="font-semibold text-[#625B54] dark:text-[#C1B8AD]">Qdrant</span>
-            <span>·</span>
-            <span className="font-semibold text-[#625B54] dark:text-[#C1B8AD]">PostgreSQL</span>
-          </p>
+          <p>© {new Date().getFullYear()} DIME. All rights reserved.</p>
+          <div className="flex items-center gap-4">
+            <Link href="/privacy" className="hover:text-[#211D19] dark:hover:text-[#F4F0E9] transition-colors">
+              Privacy
+            </Link>
+            <Link href="/terms" className="hover:text-[#211D19] dark:hover:text-[#F4F0E9] transition-colors">
+              Terms
+            </Link>
+            <Link href="/contact" className="hover:text-[#211D19] dark:hover:text-[#F4F0E9] transition-colors">
+              Contact
+            </Link>
+          </div>
         </div>
       </div>
     </footer>

@@ -8,19 +8,14 @@ import {
   ArrowRight,
   Bot,
   CheckCircle2,
-  ChevronDown,
-  Compass,
   Cpu,
   Database,
   FileDown,
   GitCompare,
-  Github,
-  Globe,
   Layers,
   Radar,
   Scale,
   Search,
-  ShieldCheck,
   Sparkles,
   Target,
   TrendingUp,
@@ -32,7 +27,6 @@ import {
 import { LandingNavbar } from "./LandingNavbar";
 import { PublicFooter } from "./PublicFooter";
 import { InteractiveShowcase } from "./InteractiveShowcase";
-import { DimeLogo } from "@/components/brand/DimeLogo";
 import { Button } from "@/components/ui/button";
 
 interface LandingPageClientProps {
@@ -232,33 +226,9 @@ const SCORING_METRICS = [
   },
 ];
 
-const FAQ_ITEMS = [
-  {
-    q: "How does DIME prevent AI hallucinations?",
-    a: "Every analysis runs a Hybrid RAG pipeline combining Qdrant dense vector search, BM25 lexical matching, and reranking across real APIs (GitHub, Semantic Scholar, Crossref, IEEE Xplore) and web sources. Scores and findings link back to retrieved citations.",
-  },
-  {
-    q: "How is the Opportunity score calculated?",
-    a: "DIME computes Opportunity deterministically on the backend using 60% Novelty and 40% Market Pain. When upstream evidence is unavailable for a component, DIME marks it as insufficient evidence rather than fabricating a number.",
-  },
-  {
-    q: "What happens if an LLM provider hits a rate limit?",
-    a: "A centralized 3-tier LLM failover router automatically switches between Groq, Google Gemini, and OpenRouter NVIDIA Nemotron with shared Redis cooldowns so analyses stay resilient.",
-  },
-  {
-    q: "Can I compare multiple product ideas side-by-side?",
-    a: "Yes. Use the Opportunity Matrix to plot evaluated ideas across Feasibility vs. Market Demand, or run a Comparison Analysis to weigh candidates side-by-side.",
-  },
-  {
-    q: "What export formats are supported?",
-    a: "From any completed analysis workspace, you can download a formatted PDF report or export the full structured JSON payload for further processing.",
-  },
-];
-
 export function LandingPageClient({ isAuthenticated, userName }: LandingPageClientProps) {
   const router = useRouter();
   const [ideaInput, setIdeaInput] = useState("");
-  const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
 
   const handleLaunchIdea = (e: React.FormEvent) => {
     e.preventDefault();
@@ -631,52 +601,6 @@ export function LandingPageClient({ isAuthenticated, userName }: LandingPageClie
                 </p>
               </motion.div>
             ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ── FREQUENTLY ASKED QUESTIONS ──────────────────────────────────── */}
-      <section id="faq" className="py-16 sm:py-20 border-t border-[#E7E0D7]/70 dark:border-[#34302B]/70">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-10">
-            <h2 className="font-display text-2xl sm:text-4xl font-bold tracking-tight text-[#211D19] dark:text-[#F4F0E9]">
-              Frequently Asked Questions
-            </h2>
-            <p className="mt-2.5 text-sm sm:text-base text-[#625B54] dark:text-[#C1B8AD]">
-              Everything you need to know about how DIME validates ideas and protects data integrity.
-            </p>
-          </div>
-
-          <div className="space-y-3">
-            {FAQ_ITEMS.map((item, idx) => {
-              const isOpen = openFaqIdx === idx;
-              return (
-                <div
-                  key={item.q}
-                  className="rounded-2xl bg-white dark:bg-[#201E1B] border border-[#E7E0D7] dark:border-[#34302B] overflow-hidden transition-colors"
-                >
-                  <button
-                    type="button"
-                    onClick={() => setOpenFaqIdx(isOpen ? null : idx)}
-                    className="w-full px-5 py-4 text-left flex items-center justify-between gap-4 cursor-pointer"
-                  >
-                    <span className="font-display font-semibold text-sm sm:text-base text-[#211D19] dark:text-[#F4F0E9]">
-                      {item.q}
-                    </span>
-                    <ChevronDown
-                      className={`w-4 h-4 text-[#877F76] shrink-0 transition-transform duration-200 ${
-                        isOpen ? "rotate-180 text-[#EA580C]" : ""
-                      }`}
-                    />
-                  </button>
-                  {isOpen && (
-                    <div className="px-5 pb-5 text-xs sm:text-sm text-[#625B54] dark:text-[#C1B8AD] leading-relaxed border-t border-[#EFEAE2]/70 dark:border-[#2E2A25]/70 pt-3">
-                      {item.a}
-                    </div>
-                  )}
-                </div>
-              );
-            })}
           </div>
         </div>
       </section>

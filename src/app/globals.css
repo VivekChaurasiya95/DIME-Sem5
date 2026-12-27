@@ -322,6 +322,7 @@
     @apply font-sans;
     font-size: clamp(15px, 0.2vw + 14.5px, 16px);
     scroll-behavior: smooth;
+    scrollbar-gutter: stable;
     transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease;
   }
   body {
