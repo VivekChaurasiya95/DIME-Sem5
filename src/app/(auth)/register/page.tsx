@@ -4,7 +4,9 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { signInWithPopup } from "firebase/auth";
-import { Eye, EyeOff, Mail, Lock, User } from "lucide-react";
+import { Eye, EyeOff, Mail, Lock, User, Loader2, ArrowRight } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import { DimeLogo } from "@/components/brand/DimeLogo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -130,101 +132,107 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="w-full animation-fade-in text-gray-900 dark:text-slate-100">
+    <div className="w-full text-[#211D19] dark:text-[#F4F0E9]">
       {/* Mobile/Tablet Logo header */}
-      <div className="flex items-center gap-2 mb-10 lg:hidden text-[#ea580c]">
-        <svg viewBox="0 0 100 100" fill="currentColor" className="w-8 h-8">
-          <path d="M20 20 h25 v30 h35 v30 h-60 z" />
-        </svg>
-        <span className="font-bold text-xl tracking-tight text-gray-900 dark:text-slate-100">
+      <div className="flex items-center gap-2.5 mb-4 lg:hidden">
+        <DimeLogo size="sm" />
+        <span className="font-display font-black text-lg tracking-tight text-[#211D19] dark:text-[#F4F0E9] leading-none">
           DIME
         </span>
       </div>
 
-      <h2 className="text-3xl font-bold tracking-tight mb-2 dark:text-slate-100">
+      <h2 className="font-display text-2xl font-bold tracking-tight mb-1 text-[#211D19] dark:text-[#F4F0E9]">
         Create an account
       </h2>
-      <p className="text-slate-500 mb-8 font-medium dark:text-slate-400">
-        Start your 14-day free trial. No credit card required.
+      <p className="text-xs sm:text-sm text-[#625B54] mb-5 dark:text-[#9A9085]">
+        Create your free workspace to start validating ideas.
       </p>
 
-      {error && (
-        <div className="mb-4 p-3 bg-red-50 border border-red-200 text-red-700 rounded-lg text-sm font-medium dark:border-red-900/60 dark:bg-red-950/35 dark:text-red-300">
-          {error}
-        </div>
-      )}
+      <AnimatePresence>
+        {error && (
+          <motion.div
+            initial={{ opacity: 0, y: -6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            className="mb-5 p-3 bg-rose-50 border border-rose-200 text-rose-700 rounded-xl text-xs font-medium dark:border-rose-900/60 dark:bg-rose-950/35 dark:text-rose-300"
+          >
+            {error}
+          </motion.div>
+        )}
+      </AnimatePresence>
 
-      <form className="space-y-4" onSubmit={handleSubmit}>
-        <div className="space-y-2">
+      <form className="space-y-3" onSubmit={handleSubmit}>
+        <div className="space-y-1.5">
           <Label
             htmlFor="name"
-            className="font-semibold text-slate-700 dark:text-slate-200"
+            className="text-xs font-semibold text-[#4A433C] dark:text-[#C1B8AD]"
           >
             Full Name
           </Label>
           <div className="relative">
-            <User className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500 w-5 h-5" />
+            <User className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#877F76] w-4 h-4" />
             <Input
               id="name"
               type="text"
-              placeholder="John Doe"
+              placeholder="Alex Morgan"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="pl-11 h-12 border-slate-200 focus-visible:ring-[#ea580c] focus-visible:border-[#ea580c] text-base rounded-xl font-medium bg-white dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500"
+              className="pl-10 h-11 border-[#E7E0D7] focus-visible:ring-[#EA580C] focus-visible:border-[#EA580C] text-sm rounded-xl bg-[#FCFAF7] dark:border-[#34302B] dark:bg-[#141311] dark:text-[#F4F0E9] dark:placeholder:text-[#776E65]"
               required
             />
           </div>
         </div>
 
-        <div className="space-y-2">
+        <div className="space-y-1.5">
           <Label
             htmlFor="email"
-            className="font-semibold text-slate-700 dark:text-slate-200"
+            className="text-xs font-semibold text-[#4A433C] dark:text-[#C1B8AD]"
           >
             Email Address
           </Label>
           <div className="relative">
-            <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500 w-5 h-5" />
+            <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#877F76] w-4 h-4" />
             <Input
               id="email"
               type="email"
-              placeholder="john@company.com"
+              placeholder="name@company.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="pl-11 h-12 border-slate-200 focus-visible:ring-[#ea580c] focus-visible:border-[#ea580c] text-base rounded-xl font-medium bg-white dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500"
+              className="pl-10 h-11 border-[#E7E0D7] focus-visible:ring-[#EA580C] focus-visible:border-[#EA580C] text-sm rounded-xl bg-[#FCFAF7] dark:border-[#34302B] dark:bg-[#141311] dark:text-[#F4F0E9] dark:placeholder:text-[#776E65]"
               required
             />
           </div>
         </div>
 
-        <div className="space-y-2">
+        <div className="space-y-1.5">
           <Label
             htmlFor="password"
-            className="font-semibold text-slate-700 dark:text-slate-200"
+            className="text-xs font-semibold text-[#4A433C] dark:text-[#C1B8AD]"
           >
             Password
           </Label>
           <div className="relative">
-            <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500 w-5 h-5" />
+            <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#877F76] w-4 h-4" />
             <Input
               id="password"
               type={showPassword ? "text" : "password"}
               placeholder="••••••••"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="pl-11 pr-11 h-12 border-slate-200 focus-visible:ring-[#ea580c] focus-visible:border-[#ea580c] text-xl tracking-widest rounded-xl bg-white dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500"
+              className="pl-10 pr-10 h-11 border-[#E7E0D7] focus-visible:ring-[#EA580C] focus-visible:border-[#EA580C] text-sm rounded-xl bg-[#FCFAF7] dark:border-[#34302B] dark:bg-[#141311] dark:text-[#F4F0E9] dark:placeholder:text-[#776E65]"
               required
             />
             <button
               type="button"
               suppressHydrationWarning
-              className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors dark:text-slate-500 dark:hover:text-slate-200"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#877F76] hover:text-[#211D19] dark:hover:text-[#F4F0E9] transition-colors cursor-pointer"
               onClick={() => setShowPassword(!showPassword)}
+              aria-label={showPassword ? "Hide password" : "Show password"}
             >
               {showPassword ? (
-                <EyeOff className="w-5 h-5" />
+                <EyeOff className="w-4 h-4" />
               ) : (
-                <Eye className="w-5 h-5" />
+                <Eye className="w-4 h-4" />
               )}
             </button>
           </div>
@@ -233,37 +241,50 @@ export default function RegisterPage() {
         <Button
           type="submit"
           disabled={loading || googleLoading}
-          className="w-full bg-[#ea580c] hover:bg-[#d04e0a] text-white h-12 text-base font-bold rounded-xl mt-4 shadow-md shadow-orange-500/20 transition-all disabled:opacity-50"
+          className="w-full bg-[#EA580C] hover:bg-[#DC4F0A] text-white h-11 text-sm font-semibold rounded-xl mt-2 shadow-sm shadow-orange-500/20 transition-all active:scale-[0.99] disabled:opacity-60 cursor-pointer"
         >
-          {loading ? "Creating account..." : "Sign Up"}
+          {loading ? (
+            <span className="inline-flex items-center gap-2">
+              <Loader2 className="w-4 h-4 animate-spin" />
+              Creating account...
+            </span>
+          ) : (
+            <span className="inline-flex items-center gap-1.5">
+              Create Account
+              <ArrowRight className="w-4 h-4" />
+            </span>
+          )}
         </Button>
       </form>
 
-      <div className="relative my-8">
+      <div className="relative my-4">
         <div className="absolute inset-0 flex items-center">
-          <div className="w-full border-t border-slate-200 dark:border-slate-700"></div>
+          <div className="w-full border-t border-[#E7E0D7] dark:border-[#34302B]"></div>
         </div>
-        <div className="relative flex justify-center text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-          <span className="bg-[#fafafa] px-3 dark:bg-slate-950">
+        <div className="relative flex justify-center text-[11px] font-semibold uppercase tracking-wider text-[#877F76]">
+          <span className="bg-white dark:bg-[#201E1B] px-3">
             Or continue with
           </span>
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-4 mb-8">
+      <div className="grid grid-cols-2 gap-2.5 mb-4">
         <Button
           variant="outline"
           type="button"
           onClick={() => void handleGoogleSignIn()}
           disabled={googleLoading || loading}
-          className="h-12 rounded-xl border-slate-200 font-bold text-slate-700 bg-white hover:bg-slate-50 transition-colors dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+          className="h-11 rounded-xl border-[#E7E0D7] text-xs font-semibold text-[#211D19] bg-[#FCFAF7] hover:bg-[#EFEAE2]/70 transition-colors dark:border-[#34302B] dark:bg-[#141311] dark:text-[#F4F0E9] dark:hover:bg-[#26231F] cursor-pointer"
         >
           {googleLoading ? (
-            "Connecting..."
+            <span className="inline-flex items-center gap-1.5">
+              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              Connecting...
+            </span>
           ) : (
             <>
               <svg
-                className="w-5 h-5 mr-2"
+                className="w-4 h-4 mr-2"
                 viewBox="0 0 24 24"
                 xmlns="http://www.w3.org/2000/svg"
               >
@@ -290,10 +311,11 @@ export default function RegisterPage() {
         </Button>
         <Button
           variant="outline"
-          className="h-12 rounded-xl border-slate-200 font-bold text-slate-700 bg-white hover:bg-slate-50 transition-colors dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+          type="button"
+          className="h-11 rounded-xl border-[#E7E0D7] text-xs font-semibold text-[#211D19] bg-[#FCFAF7] hover:bg-[#EFEAE2]/70 transition-colors dark:border-[#34302B] dark:bg-[#141311] dark:text-[#F4F0E9] dark:hover:bg-[#26231F] cursor-pointer"
         >
           <svg
-            className="w-5 h-5 mr-2"
+            className="w-4 h-4 mr-2"
             viewBox="0 0 24 24"
             fill="currentColor"
             xmlns="http://www.w3.org/2000/svg"
@@ -309,11 +331,11 @@ export default function RegisterPage() {
       </div>
 
       <div className="text-center">
-        <p className="text-sm font-medium text-slate-500 dark:text-slate-400">
+        <p className="text-xs sm:text-sm font-medium text-[#625B54] dark:text-[#9A9085]">
           Already have an account?{" "}
           <Link
             href="/login"
-            className="font-bold text-[#ea580c] hover:underline"
+            className="font-semibold text-[#EA580C] hover:underline"
           >
             Sign In
           </Link>

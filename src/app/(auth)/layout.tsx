@@ -1,5 +1,28 @@
+"use client";
+
 import React from "react";
 import Link from "next/link";
+import { motion } from "framer-motion";
+import { ArrowLeft, Bot, Layers, Scale } from "lucide-react";
+import { DimeLogo } from "@/components/brand/DimeLogo";
+
+const HIGHLIGHTS = [
+  {
+    icon: Bot,
+    title: "Multi-Agent Synthesis",
+    desc: "Planner, Research, Competition, Technical, and Synthesis agents working in sequence.",
+  },
+  {
+    icon: Layers,
+    title: "Hybrid RAG & Citations",
+    desc: "Qdrant dense vector search + BM25 reranking across real APIs and papers.",
+  },
+  {
+    icon: Scale,
+    title: "Deterministic Scoring",
+    desc: "6 calibrated metrics including Opportunity (60% Novelty + 40% Market Pain).",
+  },
+];
 
 export default function AuthLayout({
   children,
@@ -7,57 +30,113 @@ export default function AuthLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex min-h-screen bg-white dark:bg-slate-950">
-      {/* Left Branding Panel */}
-      <div className="hidden lg:flex flex-col flex-1 bg-gradient-to-br from-[#ea580c] to-[#c2410c] relative overflow-hidden text-white justify-center px-16 xl:px-24">
-        {/* Subtle grid pattern overlay */}
-        <div
-          className="absolute inset-0 opacity-10"
-          style={{
-            backgroundImage:
-              "linear-gradient(rgba(255, 255, 255, 0.4) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.4) 1px, transparent 1px)",
-            backgroundSize: "40px 40px",
-          }}
-        ></div>
+    <div className="flex min-h-dvh lg:h-dvh lg:overflow-hidden bg-[#FCFAF7] dark:bg-[#141311] text-[#211D19] dark:text-[#F4F0E9]">
+      {/* Left Branding Panel (Desktop) */}
+      <div className="hidden lg:flex flex-col justify-between w-[45%] xl:w-[44%] h-dvh bg-[#191714] relative overflow-hidden text-white p-8 xl:p-12 border-r border-[#2E2A25]">
+        {/* Ambient warm radial glow */}
+        <motion.div
+          animate={{ opacity: [0.45, 0.7, 0.45], scale: [1, 1.06, 1] }}
+          transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
+          className="pointer-events-none absolute -top-32 -left-24 w-[28rem] h-[28rem] rounded-full bg-[#EA580C]/25 blur-3xl"
+        />
+        <motion.div
+          animate={{ opacity: [0.25, 0.45, 0.25], scale: [1, 1.08, 1] }}
+          transition={{ duration: 10, repeat: Infinity, ease: "easeInOut", delay: 1 }}
+          className="pointer-events-none absolute -bottom-32 right-0 w-[24rem] h-[24rem] rounded-full bg-[#F97316]/15 blur-3xl"
+        />
 
-        <div className="relative z-10 max-w-lg mb-16">
-          <div className="w-40 h-40 bg-white rounded-[2rem] flex items-center justify-center mb-10 shadow-2xl overflow-hidden p-6">
-            {/* DIME Logo representation from Image 1 */}
-            <svg
-              viewBox="0 0 100 100"
-              fill="none"
-              className="w-full h-full text-[#ea580c]"
-            >
-              <path d="M20 20 h25 v30 h35 v30 h-60 z" fill="currentColor" />
-            </svg>
-          </div>
-          <h1 className="text-5xl lg:text-6xl font-extrabold mb-6 tracking-tight leading-[1.1]">
-            Validate your
-            <br />
-            software ideas
-            <br />
-            with data
-          </h1>
-          <p className="text-orange-100 text-lg md:text-xl leading-relaxed font-medium">
-            The intelligence layer for your next big product decision. Join
-            10,000+ founders making data-driven choices.
-          </p>
+        {/* Top Brand Link */}
+        <div className="relative z-10 shrink-0">
+          <Link href="/" className="inline-flex items-center gap-2.5 group">
+            <DimeLogo size="md" />
+            <span className="font-display text-xl font-black tracking-tight text-white leading-none">
+              DIME
+            </span>
+          </Link>
         </div>
 
-        {/* Footer Area */}
-        <div className="absolute bottom-8 left-16 right-16 flex justify-between text-sm font-medium text-orange-200 z-10">
-          <p>© 2026 DIME Technologies Inc.</p>
-          <div className="flex gap-6">
-            <Link href="#" className="hover:text-white transition-colors">
-              Privacy Policy
-            </Link>
+        {/* Center Hero Copy & Feature Cards */}
+        <motion.div
+          initial={{ opacity: 0, y: 14 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.45, ease: "easeOut" }}
+          className="relative z-10 max-w-md space-y-5 my-auto"
+        >
+          <div className="space-y-3">
+            <h1 className="font-display text-3xl xl:text-[2.45rem] font-bold tracking-tight leading-[1.12] text-[#FAF7F2]">
+              Validate your next product idea with{" "}
+              <span className="text-[#FB923C]">evidence</span>.
+            </h1>
+            <p className="text-[#C1B8AD] text-sm leading-relaxed">
+              Turn raw concepts into citation-grounded market, competitor, and technical feasibility reports in minutes.
+            </p>
           </div>
+
+          <div className="space-y-2.5">
+            {HIGHLIGHTS.map((item, idx) => {
+              const Icon = item.icon;
+              return (
+                <motion.div
+                  key={item.title}
+                  initial={{ opacity: 0, x: -12 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ duration: 0.35, delay: 0.12 + idx * 0.07 }}
+                  className="flex items-start gap-3 p-3 rounded-xl bg-white/[0.04] border border-white/[0.08] backdrop-blur-xs"
+                >
+                  <div className="w-8 h-8 rounded-lg bg-[#EA580C]/15 border border-[#EA580C]/30 text-[#FB923C] flex items-center justify-center shrink-0 mt-0.5">
+                    <Icon className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <div className="text-[13px] font-semibold text-[#FAF7F2]">
+                      {item.title}
+                    </div>
+                    <div className="text-[11px] text-[#9A9085] mt-0.5 leading-snug">
+                      {item.desc}
+                    </div>
+                  </div>
+                </motion.div>
+              );
+            })}
+          </div>
+        </motion.div>
+
+        {/* Bottom Footer */}
+        <div className="relative z-10 flex items-center justify-between text-xs text-[#877F76] shrink-0">
+          <p>© {new Date().getFullYear()} DIME</p>
+          <Link href="/" className="hover:text-[#FAF7F2] transition-colors">
+            Explore Platform →
+          </Link>
         </div>
       </div>
 
-      {/* Right Content Panel */}
-      <div className="flex-[1.2] flex flex-col items-center justify-center p-8 sm:p-12 lg:p-24 relative bg-[#fafafa] dark:bg-slate-950">
-        <div className="w-full max-w-[400px]">{children}</div>
+      {/* Right Form Panel */}
+      <div className="flex-1 flex flex-col justify-between px-5 py-4 sm:px-8 sm:py-5 lg:px-10 lg:py-6 lg:h-dvh relative">
+        {/* Top bar with Back link */}
+        <div className="flex items-center justify-between shrink-0">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#625B54] dark:text-[#9A9085] hover:text-[#EA580C] dark:hover:text-[#F97316] transition-colors"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span>Back to home</span>
+          </Link>
+        </div>
+
+        {/* Centered Elevated Form Card */}
+        <div className="w-full max-w-[400px] mx-auto my-auto py-3">
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.35, ease: "easeOut" }}
+            className="bg-white dark:bg-[#201E1B] border border-[#E7E0D7] dark:border-[#34302B] rounded-2xl p-5 sm:p-7 shadow-xl shadow-black/[0.03]"
+          >
+            {children}
+          </motion.div>
+        </div>
+
+        <div className="text-center text-[11px] text-[#877F76] dark:text-[#9A9085] shrink-0">
+          Secure authentication · Powered by DIME
+        </div>
       </div>
     </div>
   );

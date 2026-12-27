@@ -8,11 +8,13 @@ import {
   ArrowRight,
   Bot,
   CheckCircle2,
+  ChevronDown,
   Compass,
   Cpu,
   Database,
   FileDown,
   GitCompare,
+  Github,
   Globe,
   Layers,
   Radar,
@@ -20,9 +22,15 @@ import {
   Search,
   ShieldCheck,
   Sparkles,
+  Target,
+  TrendingUp,
+  Users,
   Zap,
+  GraduationCap,
+  Briefcase,
 } from "lucide-react";
 import { LandingNavbar } from "./LandingNavbar";
+import { PublicFooter } from "./PublicFooter";
 import { InteractiveShowcase } from "./InteractiveShowcase";
 import { DimeLogo } from "@/components/brand/DimeLogo";
 import { Button } from "@/components/ui/button";
@@ -146,9 +154,111 @@ const DATA_SOURCES = [
   { name: "Groq • Gemini • Nemotron", role: "Failover inference router" },
 ];
 
+const USE_CASES = [
+  {
+    icon: Target,
+    role: "Founders & Indie Hackers",
+    subtitle: "Validate before you write code",
+    points: [
+      "Test demand signals and problem severity in minutes",
+      "Discover existing commercial & open-source competitors",
+      "Spot white-space differentiation gaps before launch",
+    ],
+    accent: "text-[#EA580C] dark:text-[#F97316]",
+    bg: "bg-[#FFF7ED] dark:bg-[#2D1A10]",
+  },
+  {
+    icon: Briefcase,
+    role: "Product Teams & PMs",
+    subtitle: "Prioritize your roadmap with evidence",
+    points: [
+      "Compare multiple initiatives with Pareto matrices",
+      "Export citation-backed PDF dossiers for stakeholders",
+      "Track research notes and iteration history per workspace",
+    ],
+    accent: "text-[#3267B1] dark:text-[#8BB8FF]",
+    bg: "bg-[#EAF2FF] dark:bg-[#202F45]",
+  },
+  {
+    icon: GraduationCap,
+    role: "Researchers & Students",
+    subtitle: "Grounded academic & technical analysis",
+    points: [
+      "Cross-reference Semantic Scholar, Crossref, and IEEE papers",
+      "Inspect real source citations and confidence ratings",
+      "Evaluate architectural complexity and ecosystem readiness",
+    ],
+    accent: "text-[#16845F] dark:text-[#55C99A]",
+    bg: "bg-[#E8F6EF] dark:bg-[#1D342A]",
+  },
+];
+
+const SCORING_METRICS = [
+  {
+    name: "Novelty",
+    formula: "Prior-art distance",
+    desc: "Measures distinctiveness against indexed papers, repositories, and market alternatives.",
+    color: "bg-indigo-500",
+  },
+  {
+    name: "Market Pain",
+    formula: "Demand signal density",
+    desc: "Captures severity and frequency of real user-reported friction and unresolved needs.",
+    color: "bg-rose-500",
+  },
+  {
+    name: "Saturation",
+    formula: "Weighted overlap %",
+    desc: "Quantifies how crowded the competitive landscape is across direct and indirect rivals.",
+    color: "bg-orange-500",
+  },
+  {
+    name: "Feasibility",
+    formula: "Complexity + ecosystem",
+    desc: "Evaluates technical viability, open-source precedent, and resource alignment.",
+    color: "bg-teal-500",
+  },
+  {
+    name: "Opportunity",
+    formula: "60% Novelty + 40% Pain",
+    desc: "Balanced composite score highlighting the strongest problem-solution opportunities.",
+    color: "bg-violet-500",
+  },
+  {
+    name: "Risk Indicator",
+    formula: "Overlap + Feas + Novelty",
+    desc: "Estimates downside execution and competitive risk using deterministic weighting.",
+    color: "bg-amber-500",
+  },
+];
+
+const FAQ_ITEMS = [
+  {
+    q: "How does DIME prevent AI hallucinations?",
+    a: "Every analysis runs a Hybrid RAG pipeline combining Qdrant dense vector search, BM25 lexical matching, and reranking across real APIs (GitHub, Semantic Scholar, Crossref, IEEE Xplore) and web sources. Scores and findings link back to retrieved citations.",
+  },
+  {
+    q: "How is the Opportunity score calculated?",
+    a: "DIME computes Opportunity deterministically on the backend using 60% Novelty and 40% Market Pain. When upstream evidence is unavailable for a component, DIME marks it as insufficient evidence rather than fabricating a number.",
+  },
+  {
+    q: "What happens if an LLM provider hits a rate limit?",
+    a: "A centralized 3-tier LLM failover router automatically switches between Groq, Google Gemini, and OpenRouter NVIDIA Nemotron with shared Redis cooldowns so analyses stay resilient.",
+  },
+  {
+    q: "Can I compare multiple product ideas side-by-side?",
+    a: "Yes. Use the Opportunity Matrix to plot evaluated ideas across Feasibility vs. Market Demand, or run a Comparison Analysis to weigh candidates side-by-side.",
+  },
+  {
+    q: "What export formats are supported?",
+    a: "From any completed analysis workspace, you can download a formatted PDF report or export the full structured JSON payload for further processing.",
+  },
+];
+
 export function LandingPageClient({ isAuthenticated, userName }: LandingPageClientProps) {
   const router = useRouter();
   const [ideaInput, setIdeaInput] = useState("");
+  const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
 
   const handleLaunchIdea = (e: React.FormEvent) => {
     e.preventDefault();
@@ -179,19 +289,6 @@ export function LandingPageClient({ isAuthenticated, userName }: LandingPageClie
         <div className="absolute -top-28 left-1/2 -translate-x-1/2 w-[780px] h-[380px] rounded-full bg-[#EA580C]/10 dark:bg-[#F97316]/15 blur-3xl pointer-events-none" />
 
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          {/* Status Pill */}
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4 }}
-            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/90 dark:bg-[#201E1B]/90 border border-[#E7E0D7] dark:border-[#34302B] shadow-xs mb-7"
-          >
-            <span className="w-2 h-2 rounded-full bg-[#159B72] animate-pulse" />
-            <span className="text-xs font-semibold text-[#625B54] dark:text-[#C1B8AD]">
-              Engine v3.4 Active • Multi-Agent Idea Intelligence
-            </span>
-          </motion.div>
-
           {/* Headline */}
           <motion.h1
             initial={{ opacity: 0, y: 16 }}
@@ -434,86 +531,158 @@ export function LandingPageClient({ isAuthenticated, userName }: LandingPageClie
         </div>
       </section>
 
-      {/* ── FINAL BRAND CTA BANNER ───────────────────────────────────────── */}
-      <section className="pb-20 pt-4">
+      {/* ── WHO IT'S BUILT FOR (USE CASES) ──────────────────────────────── */}
+      <section className="py-16 sm:py-20 border-t border-[#E7E0D7]/70 dark:border-[#34302B]/70">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#EA580C] via-[#DC4F0A] to-[#9A3412] p-8 sm:p-14 text-white shadow-2xl shadow-orange-500/20">
-            {/* Signature grid overlay matching AuthLayout */}
-            <div
-              className="absolute inset-0 opacity-15 pointer-events-none"
-              style={{
-                backgroundImage:
-                  "linear-gradient(rgba(255, 255, 255, 0.4) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.4) 1px, transparent 1px)",
-                backgroundSize: "40px 40px",
-              }}
-            />
-
-            <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
-              <div className="max-w-2xl">
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-xs text-xs font-semibold text-orange-50 mb-4">
-                  <ShieldCheck className="w-3.5 h-3.5" />
-                  Production Ready • Evidence-First Validation
-                </div>
-                <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight leading-tight">
-                  Ready to stress-test your next big product decision?
-                </h2>
-                <p className="mt-4 text-orange-100 text-base sm:text-lg leading-relaxed">
-                  Launch your workspace, run an autonomous multi-agent analysis, and get calibrated market, competitor, and feasibility insights in minutes.
-                </p>
-              </div>
-
-              <div className="flex flex-col sm:flex-row gap-3 shrink-0">
-                <Link href={isAuthenticated ? "/ideas/new" : "/register"}>
-                  <Button className="h-12 px-7 rounded-xl bg-white text-[#C2410C] hover:bg-orange-50 font-bold text-base shadow-lg cursor-pointer w-full sm:w-auto">
-                    {isAuthenticated ? "Validate New Idea" : "Create Free Account"}
-                    <ArrowRight className="w-4 h-4 ml-2" />
-                  </Button>
-                </Link>
-                <Link href={isAuthenticated ? "/dashboard" : "/login"}>
-                  <Button
-                    variant="outline"
-                    className="h-12 px-6 rounded-xl border-white/40 bg-white/10 hover:bg-white/20 text-white font-semibold text-base cursor-pointer w-full sm:w-auto"
-                  >
-                    {isAuthenticated ? "Open Dashboard" : "Sign In"}
-                  </Button>
-                </Link>
-              </div>
+          <div className="max-w-2xl mb-10">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FFF7ED] dark:bg-[#2D1A10] border border-[#FED7AA] dark:border-[#7C2D12]/50 text-[#EA580C] dark:text-[#F97316] text-xs font-semibold mb-3">
+              <Users className="w-3.5 h-3.5" />
+              Who It&apos;s Built For
             </div>
+            <h2 className="font-display text-2xl sm:text-4xl font-bold tracking-tight text-[#211D19] dark:text-[#F4F0E9]">
+              Turn weeks of manual research into structured clarity
+            </h2>
+            <p className="mt-3 text-sm sm:text-base text-[#625B54] dark:text-[#C1B8AD] leading-relaxed">
+              Whether you are validating a weekend MVP, pitching stakeholders, or scoping a capstone project, DIME delivers evidence-backed intelligence tailored to your workflow.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            {USE_CASES.map((uc, idx) => {
+              const Icon = uc.icon;
+              return (
+                <motion.div
+                  key={uc.role}
+                  initial={{ opacity: 0, y: 18 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.15 }}
+                  transition={{ duration: 0.4, delay: idx * 0.08 }}
+                  whileHover={{ y: -4 }}
+                  className="p-6 rounded-2xl bg-white dark:bg-[#201E1B] border border-[#E7E0D7] dark:border-[#34302B] shadow-xs hover:border-[#D6CFC5] dark:hover:border-[#4A433C] transition-colors flex flex-col gap-4"
+                >
+                  <div className={`w-11 h-11 rounded-xl ${uc.bg} ${uc.accent} flex items-center justify-center`}>
+                    <Icon className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h3 className="font-display font-bold text-lg text-[#211D19] dark:text-[#F4F0E9]">
+                      {uc.role}
+                    </h3>
+                    <p className="text-xs font-medium text-[#877F76] dark:text-[#9A9085] mt-0.5">
+                      {uc.subtitle}
+                    </p>
+                  </div>
+                  <ul className="space-y-2.5 text-sm text-[#625B54] dark:text-[#C1B8AD] pt-2 border-t border-[#EFEAE2] dark:border-[#2E2A25]">
+                    {uc.points.map((pt) => (
+                      <li key={pt} className="flex items-start gap-2.5">
+                        <CheckCircle2 className="w-4 h-4 text-[#16845F] dark:text-[#55C99A] shrink-0 mt-0.5" />
+                        <span className="leading-snug">{pt}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </motion.div>
+              );
+            })}
           </div>
         </div>
       </section>
 
-      {/* ── FOOTER ───────────────────────────────────────────────────────── */}
-      <footer className="border-t border-[#E7E0D7] dark:border-[#34302B] bg-[#FAF7F2] dark:bg-[#191714] py-10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-6">
-          <div className="flex items-center gap-3">
-            <DimeLogo size="sm" />
-            <div>
-              <div className="font-display font-bold text-sm text-[#211D19] dark:text-[#F4F0E9]">
-                DIME — Data-Driven Idea Exploration
+      {/* ── SCORING METHODOLOGY (6 CALIBRATED METRICS) ──────────────────── */}
+      <section id="scoring" className="py-16 sm:py-20 bg-[#FAF7F2]/80 dark:bg-[#191714]/80 border-t border-[#E7E0D7]/70 dark:border-[#34302B]/70 scroll-mt-16">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+            <div className="max-w-2xl">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white dark:bg-[#201E1B] border border-[#E7E0D7] dark:border-[#34302B] text-[#211D19] dark:text-[#F4F0E9] text-xs font-semibold mb-3">
+                <TrendingUp className="w-3.5 h-3.5 text-[#EA580C]" />
+                Deterministic Scoring Engine
               </div>
-              <div className="text-xs text-[#877F76] dark:text-[#9A9085]">
-                © 2026 DIME Product Intelligence Platform.
-              </div>
+              <h2 className="font-display text-2xl sm:text-4xl font-bold tracking-tight text-[#211D19] dark:text-[#F4F0E9]">
+                Six transparent, evidence-backed metrics
+              </h2>
             </div>
+            <p className="text-xs sm:text-sm text-[#625B54] dark:text-[#9A9085] max-w-sm">
+              No black-box magic numbers. Every score is computed deterministically from retrieved sources and calibrated formulas.
+            </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-6 text-xs font-medium text-[#625B54] dark:text-[#C1B8AD]">
-            <Link href="/dashboard" className="hover:text-[#EA580C] transition-colors flex items-center gap-1">
-              <Compass className="w-3.5 h-3.5" /> Dashboard
-            </Link>
-            <Link href="/ideas/new" className="hover:text-[#EA580C] transition-colors flex items-center gap-1">
-              <Sparkles className="w-3.5 h-3.5" /> Validate Idea
-            </Link>
-            <Link href="/login" className="hover:text-[#EA580C] transition-colors flex items-center gap-1">
-              <Globe className="w-3.5 h-3.5" /> Sign In
-            </Link>
-            <Link href="/register" className="hover:text-[#EA580C] transition-colors">
-              Get Started
-            </Link>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {SCORING_METRICS.map((m, idx) => (
+              <motion.div
+                key={m.name}
+                initial={{ opacity: 0, y: 16 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.15 }}
+                transition={{ duration: 0.35, delay: idx * 0.05 }}
+                whileHover={{ y: -3 }}
+                className="p-5 rounded-2xl bg-white dark:bg-[#201E1B] border border-[#E7E0D7] dark:border-[#34302B] shadow-2xs hover:shadow-sm space-y-2.5 transition-shadow"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <span className={`w-2.5 h-2.5 rounded-full ${m.color}`} />
+                    <h3 className="font-display font-bold text-base text-[#211D19] dark:text-[#F4F0E9]">
+                      {m.name}
+                    </h3>
+                  </div>
+                  <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#FAF7F2] dark:bg-[#26231F] border border-[#E7E0D7] dark:border-[#34302B] text-[#625B54] dark:text-[#C1B8AD] whitespace-nowrap">
+                    {m.formula}
+                  </span>
+                </div>
+                <p className="text-xs sm:text-sm text-[#625B54] dark:text-[#9A9085] leading-relaxed">
+                  {m.desc}
+                </p>
+              </motion.div>
+            ))}
           </div>
         </div>
-      </footer>
+      </section>
+
+      {/* ── FREQUENTLY ASKED QUESTIONS ──────────────────────────────────── */}
+      <section id="faq" className="py-16 sm:py-20 border-t border-[#E7E0D7]/70 dark:border-[#34302B]/70">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-10">
+            <h2 className="font-display text-2xl sm:text-4xl font-bold tracking-tight text-[#211D19] dark:text-[#F4F0E9]">
+              Frequently Asked Questions
+            </h2>
+            <p className="mt-2.5 text-sm sm:text-base text-[#625B54] dark:text-[#C1B8AD]">
+              Everything you need to know about how DIME validates ideas and protects data integrity.
+            </p>
+          </div>
+
+          <div className="space-y-3">
+            {FAQ_ITEMS.map((item, idx) => {
+              const isOpen = openFaqIdx === idx;
+              return (
+                <div
+                  key={item.q}
+                  className="rounded-2xl bg-white dark:bg-[#201E1B] border border-[#E7E0D7] dark:border-[#34302B] overflow-hidden transition-colors"
+                >
+                  <button
+                    type="button"
+                    onClick={() => setOpenFaqIdx(isOpen ? null : idx)}
+                    className="w-full px-5 py-4 text-left flex items-center justify-between gap-4 cursor-pointer"
+                  >
+                    <span className="font-display font-semibold text-sm sm:text-base text-[#211D19] dark:text-[#F4F0E9]">
+                      {item.q}
+                    </span>
+                    <ChevronDown
+                      className={`w-4 h-4 text-[#877F76] shrink-0 transition-transform duration-200 ${
+                        isOpen ? "rotate-180 text-[#EA580C]" : ""
+                      }`}
+                    />
+                  </button>
+                  {isOpen && (
+                    <div className="px-5 pb-5 text-xs sm:text-sm text-[#625B54] dark:text-[#C1B8AD] leading-relaxed border-t border-[#EFEAE2]/70 dark:border-[#2E2A25]/70 pt-3">
+                      {item.a}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* ── MODERN MULTI-COLUMN FOOTER ──────────────────────────────────── */}
+      <PublicFooter />
     </div>
   );
 }
